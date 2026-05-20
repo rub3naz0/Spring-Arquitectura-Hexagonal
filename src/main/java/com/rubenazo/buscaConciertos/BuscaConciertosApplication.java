@@ -1,14 +1,13 @@
-package com.example.hexagonal;
+package com.rubenazo.buscaConciertos;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class HexagonalApplication {
+public class BuscaConciertosApplication {
 
 	public static void main(String[] args) {
-        System.out.println("Hexagonal Application is running...");
-		SpringApplication.run(HexagonalApplication.class, args);
+		SpringApplication.run(BuscaConciertosApplication.class, args);
 	}
 
 }

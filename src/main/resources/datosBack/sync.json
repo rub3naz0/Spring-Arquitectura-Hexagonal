@@ -1,0 +1,5 @@
+{
+  "salas-concierto": { "sync": true, "last_modified": "2026-05-20T15:30:00Z" },
+  "artists": { "sync": true, "last_modified": "2026-05-20T15:30:00Z" },
+  "concerts": { "sync": true, "last_modified": "2026-05-20T12:00:00Z" }
+}

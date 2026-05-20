@@ -47,4 +47,5 @@ logs/
 .settings/
 *.sublime-project
 *.sublime-workspace
-
+CLAUDE.md
+.atl

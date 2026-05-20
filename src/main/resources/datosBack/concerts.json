@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "id": "concert_20260615-vetusta-morla-sala-sol",
+      "sala_concierto_id": "sala_sol-madrid",
+      "artist_ids": ["artist_vetusta-morla"],
+      "date": "2026-06-15",
+      "time": "21:00",
+      "price": 25.00,
+      "ticket_url": "https://entradas.example.com/vetusta-morla",
+      "source_url": "https://salasol.com/eventos/vetusta-morla",
+      "updated_at": "2026-05-20T10:00:00Z"
+    },
+    {
+      "id": "concert_20260620-rozalen-razzmatazz",
+      "sala_concierto_id": "sala_razzmatazz-barcelona",
+      "artist_ids": ["artist_rozalen"],
+      "date": "2026-06-20",
+      "time": "20:30",
+      "price": 30.00,
+      "ticket_url": null,
+      "source_url": "https://www.salarazzmatazz.com/eventos/rozalen",
+      "updated_at": "2026-05-19T08:00:00Z"
+    },
+    {
+      "id": "concert_20260705-vetusta-morla-razzmatazz",
+      "sala_concierto_id": "sala_razzmatazz-barcelona",
+      "artist_ids": ["artist_vetusta-morla", "artist_rozalen"],
+      "date": "2026-07-05",
+      "time": null,
+      "price": null,
+      "ticket_url": null,
+      "source_url": "https://www.salarazzmatazz.com/eventos/vetusta-morla-rozalen",
+      "updated_at": "2026-05-20T12:00:00Z"
+    }
+  ],
+  "deleted_ids": ["concert_20260610-cancelled-event"]
+}

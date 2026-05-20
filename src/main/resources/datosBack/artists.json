@@ -1,0 +1,18 @@
+[
+  {
+    "id": "artist_vetusta-morla",
+    "name": "Vetusta Morla",
+    "genre": "Indie Rock",
+    "image_url": "https://api.example.com/img/artists/vetusta-morla.jpg",
+    "website": "https://vetustamorla.com",
+    "updated_at": "2026-05-20T15:30:00Z"
+  },
+  {
+    "id": "artist_rozalen",
+    "name": "Rozalen",
+    "genre": "Pop / Folk",
+    "image_url": "https://api.example.com/img/artists/rozalen.jpg",
+    "website": "https://rozalen.com",
+    "updated_at": "2026-05-20T15:30:00Z"
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "sala_sol-madrid",
+    "name": "Sala Sol",
+    "address": "Calle Jardines 3",
+    "city": "Madrid",
+    "province": "Madrid",
+    "lat": 40.4198,
+    "lng": -3.7010,
+    "phone": "+34 915 324 490",
+    "website": "https://salasol.com",
+    "image_url": "https://api.example.com/img/salas/sala-sol.jpg",
+    "updated_at": "2026-05-20T15:30:00Z"
+  },
+  {
+    "id": "sala_razzmatazz-barcelona",
+    "name": "Razzmatazz",
+    "address": "Carrer dels Almogavers 122",
+    "city": "Barcelona",
+    "province": "Barcelona",
+    "lat": 41.3976,
+    "lng": 2.1910,
+    "phone": "+34 933 208 200",
+    "website": "https://www.salarazzmatazz.com",
+    "image_url": "https://api.example.com/img/salas/razzmatazz.jpg",
+    "updated_at": "2026-05-20T15:30:00Z"
+  }
+]
