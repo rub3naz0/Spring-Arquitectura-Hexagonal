@@ -10,7 +10,7 @@
     "phone": "+34 915 324 490",
     "website": "https://salasol.com",
     "image_url": "https://api.example.com/img/salas/sala-sol.jpg",
-    "updated_at": "2026-05-20T15:30:00Z"
+    "updated_at": "2026-05-18T10:00:00Z"
   },
   {
     "id": "sala_razzmatazz-barcelona",
@@ -23,6 +23,123 @@
     "phone": "+34 933 208 200",
     "website": "https://www.salarazzmatazz.com",
     "image_url": "https://api.example.com/img/salas/razzmatazz.jpg",
-    "updated_at": "2026-05-20T15:30:00Z"
+    "updated_at": "2026-05-18T10:00:00Z"
+  },
+  {
+    "id": "sala_wizink-center-madrid",
+    "name": "WiZink Center",
+    "address": "Avenida Felipe II s/n",
+    "city": "Madrid",
+    "province": "Madrid",
+    "lat": 40.4221,
+    "lng": -3.6624,
+    "phone": "+34 914 444 949",
+    "website": "https://www.wizinkcenter.es",
+    "image_url": "https://api.example.com/img/salas/wizink-center.jpg",
+    "updated_at": "2026-05-18T10:00:00Z"
+  },
+  {
+    "id": "sala_apolo-barcelona",
+    "name": "Sala Apolo",
+    "address": "Carrer Nou de la Rambla 113",
+    "city": "Barcelona",
+    "province": "Barcelona",
+    "lat": 41.3742,
+    "lng": 2.1698,
+    "phone": "+34 934 414 001",
+    "website": "https://www.sala-apolo.com",
+    "image_url": "https://api.example.com/img/salas/sala-apolo.jpg",
+    "updated_at": "2026-05-18T10:00:00Z"
+  },
+  {
+    "id": "sala_riviera-madrid",
+    "name": "La Riviera",
+    "address": "Paseo Bajo de la Virgen del Puerto s/n",
+    "city": "Madrid",
+    "province": "Madrid",
+    "lat": 40.4095,
+    "lng": -3.7198,
+    "phone": "+34 913 652 415",
+    "website": "https://salariviera.com",
+    "image_url": "https://api.example.com/img/salas/la-riviera.jpg",
+    "updated_at": "2026-05-18T10:00:00Z"
+  },
+  {
+    "id": "sala_but-madrid",
+    "name": "Sala But",
+    "address": "Calle Barcelo 11",
+    "city": "Madrid",
+    "province": "Madrid",
+    "lat": 40.4266,
+    "lng": -3.7008,
+    "phone": "+34 914 475 711",
+    "website": "https://www.salabut.com",
+    "image_url": "https://api.example.com/img/salas/sala-but.jpg",
+    "updated_at": "2026-05-19T08:30:00Z"
+  },
+  {
+    "id": "sala_bikini-barcelona",
+    "name": "Sala Bikini",
+    "address": "Avinguda Diagonal 547",
+    "city": "Barcelona",
+    "province": "Barcelona",
+    "lat": 41.3908,
+    "lng": 2.1365,
+    "phone": "+34 933 220 800",
+    "website": "https://www.bikinibcn.com",
+    "image_url": "https://api.example.com/img/salas/sala-bikini.jpg",
+    "updated_at": "2026-05-19T08:30:00Z"
+  },
+  {
+    "id": "sala_custom-sevilla",
+    "name": "Custom",
+    "address": "Calle Habana 17",
+    "city": "Sevilla",
+    "province": "Sevilla",
+    "lat": 37.3828,
+    "lng": -5.9731,
+    "phone": "+34 955 381 020",
+    "website": "https://www.custom.es",
+    "image_url": "https://api.example.com/img/salas/custom-sevilla.jpg",
+    "updated_at": "2026-05-19T08:30:00Z"
+  },
+  {
+    "id": "sala_jimmy-jazz-vitoria",
+    "name": "Jimmy Jazz",
+    "address": "Calle de la Independencia 4",
+    "city": "Vitoria-Gasteiz",
+    "province": "Alava",
+    "lat": 42.8467,
+    "lng": -2.6726,
+    "phone": "+34 945 232 823",
+    "website": "https://www.jimmyjazzgasteiz.com",
+    "image_url": "https://api.example.com/img/salas/jimmy-jazz.jpg",
+    "updated_at": "2026-05-20T11:00:00Z"
+  },
+  {
+    "id": "sala_kafe-antzokia-bilbao",
+    "name": "Kafe Antzokia",
+    "address": "Calle San Vicente 2",
+    "city": "Bilbao",
+    "province": "Vizcaya",
+    "lat": 43.2594,
+    "lng": -2.9244,
+    "phone": "+34 944 244 625",
+    "website": "https://www.kafeantzokia.eus",
+    "image_url": "https://api.example.com/img/salas/kafe-antzokia.jpg",
+    "updated_at": "2026-05-20T11:00:00Z"
+  },
+  {
+    "id": "sala_lopez-de-haro-bilbao",
+    "name": "Sala Lopez de Haro",
+    "address": "Calle Lopez de Haro 2",
+    "city": "Bilbao",
+    "province": "Vizcaya",
+    "lat": 43.2627,
+    "lng": -2.9253,
+    "phone": "+34 944 153 306",
+    "website": "https://www.salalopezdeharo.com",
+    "image_url": "https://api.example.com/img/salas/lopez-de-haro.jpg",
+    "updated_at": "2026-05-20T11:00:00Z"
   }
 ]
