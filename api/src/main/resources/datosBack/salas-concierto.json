@@ -57,12 +57,12 @@
     "address": "Paseo Bajo de la Virgen del Puerto s/n",
     "city": "Madrid",
     "province": "Madrid",
-    "lat": 40.4095,
-    "lng": -3.7198,
+    "lat": 40.41331,
+    "lng": -3.72212,
     "phone": "+34 913 652 415",
     "website": "https://salariviera.com",
     "image_url": "https://api.example.com/img/salas/la-riviera.jpg",
-    "updated_at": "2026-05-18T10:00:00Z"
+    "updated_at": "2026-05-27T09:24:00Z"
   },
   {
     "id": "sala_but-madrid",

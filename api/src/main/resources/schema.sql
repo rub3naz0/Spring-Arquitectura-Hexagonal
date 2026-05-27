@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS salas_concierto (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
+    city TEXT NOT NULL, province TEXT NOT NULL,
+    lat REAL, lng REAL, phone TEXT, website TEXT, image_url TEXT,
+    source_url TEXT, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_salas_city ON salas_concierto(city);
+
+CREATE TABLE IF NOT EXISTS artists (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, genre TEXT,
+    image_url TEXT, website TEXT, source_url TEXT, updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS concerts (
+    id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
+    date TEXT NOT NULL, time TEXT, price REAL, ticket_url TEXT,
+    source_url TEXT NOT NULL, updated_at TEXT NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_concerts_date ON concerts(date);
+CREATE INDEX IF NOT EXISTS idx_concerts_sala ON concerts(sala_concierto_id);
+CREATE INDEX IF NOT EXISTS idx_concerts_updated ON concerts(updated_at);
+
+CREATE TABLE IF NOT EXISTS concert_artists (
+    concert_id TEXT NOT NULL REFERENCES concerts(id),
+    artist_id TEXT NOT NULL REFERENCES artists(id),
+    position INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (concert_id, artist_id)
+);
+
+CREATE TABLE IF NOT EXISTS sync_meta (
+    resource TEXT PRIMARY KEY, last_modified TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS data_quality (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+    field TEXT NOT NULL, status TEXT NOT NULL,
+    suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
+    UNIQUE(entity_type, entity_id, field)
+);
+CREATE INDEX IF NOT EXISTS idx_quality_status ON data_quality(status);
