@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,6 +64,9 @@ public class ImportUseCase implements ImportInputPort {
     @Override
     @Transactional
     public ImportResult importStagingData() {
+        int pastDeleted = concertWriter.deleteBeforeDate(LocalDate.now(clock));
+        log.info("Deleted {} past concerts", pastDeleted);
+
         if (!stagingData.hasData()) {
             return new ImportResult(0, 0, 0, 0, 0, List.of("No staging data found"));
         }

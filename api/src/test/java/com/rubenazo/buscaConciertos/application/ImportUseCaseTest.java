@@ -21,6 +21,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -65,6 +66,7 @@ class ImportUseCaseTest {
     @Test
     void importStagingData_returnsZerosAndErrorWhenNoStagingData() {
         when(stagingData.hasData()).thenReturn(false);
+        when(concertWriter.deleteBeforeDate(any())).thenReturn(0);
 
         ImportResult result = useCase.importStagingData();
 
@@ -73,7 +75,9 @@ class ImportUseCaseTest {
         assertThat(result.concertsImported()).isZero();
         assertThat(result.concertsMarkedDeleted()).isZero();
         assertThat(result.errors()).containsExactly("No staging data found");
-        verifyNoInteractions(salaWriter, artistWriter, concertWriter, syncMetaWriter);
+        verifyNoInteractions(salaWriter, artistWriter, syncMetaWriter);
+        verify(concertWriter).deleteBeforeDate(LocalDate.now(FIXED_CLOCK));
+        verifyNoMoreInteractions(concertWriter);
     }
 
     @Test
@@ -334,6 +338,34 @@ class ImportUseCaseTest {
             List<DataQuality> issues = captor.getValue();
             assertThat(issues).noneMatch(dq -> dq.entityType().equals("concert"));
         }
+    }
+
+    // Past concert cleanup — deleteBeforeDate (TDD RED → GREEN)
+
+    @Test
+    void deleteBeforeDate_calledBeforeHasData_withTodayDate() {
+        when(stagingData.hasData()).thenReturn(true);
+        when(stagingData.readSalas()).thenReturn(List.of());
+        when(stagingData.readArtists()).thenReturn(List.of());
+        when(stagingData.readConcerts()).thenReturn(List.of());
+        when(stagingData.readDeletedConcertIds()).thenReturn(List.of());
+        when(concertWriter.deleteBeforeDate(any())).thenReturn(0);
+
+        useCase.importStagingData();
+
+        InOrder inOrder = inOrder(concertWriter, stagingData);
+        inOrder.verify(concertWriter).deleteBeforeDate(LocalDate.now(FIXED_CLOCK));
+        inOrder.verify(stagingData).hasData();
+    }
+
+    @Test
+    void deleteBeforeDate_calledEvenWhenNoStagingData() {
+        when(stagingData.hasData()).thenReturn(false);
+        when(concertWriter.deleteBeforeDate(any())).thenReturn(0);
+
+        useCase.importStagingData();
+
+        verify(concertWriter).deleteBeforeDate(LocalDate.now(FIXED_CLOCK));
     }
 
     // Detection exception does not abort import (task 5.2)
