@@ -11,7 +11,7 @@ class ImportResultDtoTest {
 
     @Test
     void from_mapsAllFieldsCorrectly() {
-        ImportResult result = new ImportResult(3, 5, 10, 2, List.of("error1", "error2"));
+        ImportResult result = new ImportResult(3, 5, 10, 2, 4, List.of("error1", "error2"));
 
         ImportResultDto dto = ImportResultDto.from(result);
 
@@ -19,6 +19,7 @@ class ImportResultDtoTest {
         assertThat(dto.artistsImported()).isEqualTo(5);
         assertThat(dto.concertsImported()).isEqualTo(10);
         assertThat(dto.concertsMarkedDeleted()).isEqualTo(2);
+        assertThat(dto.qualityIssuesFound()).isEqualTo(4);
         assertThat(dto.errors()).containsExactly("error1", "error2");
     }
 }

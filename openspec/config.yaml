@@ -1,0 +1,55 @@
+schema: spec-driven
+
+context: |
+  Tech stack: Java 21, Spring Boot 3.3, Gradle 8.14 multi-module (api, shared, scraper)
+  Architecture: Hexagonal (Ports & Adapters), Screaming Architecture
+  Modules: api (REST + SQLite persistence), shared (domain records + test fixtures), scraper (Jsoup + Spring Boot CLI)
+  Persistence: SQLite via Spring JDBC (xerial sqlite-jdbc 3.46); in-memory SQLite for tests
+  Testing: JUnit 5 + AssertJ; WireMock (scraper); Spring Boot Test (integration); @SpringBootTest slices
+  Style: Java records for domain, no Lombok, snake_case JSON via ObjectMapper, camelCase HTTP responses
+
+testing:
+  strict_tdd: true
+  test_command: "./gradlew test"
+  build_command: "./gradlew build"
+  coverage_threshold: 0
+  layers:
+    unit: true
+    integration: true
+    e2e: false
+  tools:
+    unit: JUnit 5 + AssertJ
+    integration: Spring Boot Test (@SpringBootTest, MockMvc) + WireMock
+    e2e: "—"
+  quality:
+    linter: false
+    type_checker: false
+    formatter: false
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Identify which hexagonal layer(s) are affected (domain / port / adapter)
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+    - Reference the affected port interface(s) explicitly
+  design:
+    - Include sequence diagrams for flows crossing more than one adapter
+    - Document architecture decisions with rationale
+    - State the dependency rule direction (domain <- application <- adapter)
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+    - Tag each task with the affected module: [api], [shared], [scraper]
+  apply:
+    - Follow existing code patterns (records, static factory DTOs, no Lombok)
+    - Never add framework annotations to domain objects
+    tdd: true
+    test_command: "./gradlew test"
+  verify:
+    test_command: "./gradlew test"
+    build_command: "./gradlew build"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas into main specs

@@ -31,7 +31,7 @@ class AdminApiTest {
 
     @Test
     void importData_returns200WithImportResult() {
-        ImportResult result = new ImportResult(2, 3, 5, 1, List.of());
+        ImportResult result = new ImportResult(2, 3, 5, 1, 0, List.of());
         when(importInputPort.importStagingData()).thenReturn(result);
 
         ResponseEntity<ImportResultDto> response = api.importData();
@@ -47,7 +47,7 @@ class AdminApiTest {
 
     @Test
     void importData_delegatesToImportInputPort() {
-        when(importInputPort.importStagingData()).thenReturn(new ImportResult(0, 0, 0, 0, List.of()));
+        when(importInputPort.importStagingData()).thenReturn(new ImportResult(0, 0, 0, 0, 0, List.of()));
 
         api.importData();
 

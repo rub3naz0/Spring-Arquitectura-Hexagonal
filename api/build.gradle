@@ -13,5 +13,6 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation testFixtures(project(':shared'))
     testImplementation 'org.xerial:sqlite-jdbc:3.46.0.0'
+    testImplementation 'org.wiremock:wiremock-standalone:3.5.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

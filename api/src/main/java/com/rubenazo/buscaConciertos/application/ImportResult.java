@@ -7,5 +7,6 @@ public record ImportResult(
     int artistsImported,
     int concertsImported,
     int concertsMarkedDeleted,
+    int qualityIssuesFound,
     List<String> errors
 ) {}

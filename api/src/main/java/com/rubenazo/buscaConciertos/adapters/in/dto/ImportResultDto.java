@@ -9,6 +9,7 @@ public record ImportResultDto(
     int artistsImported,
     int concertsImported,
     int concertsMarkedDeleted,
+    int qualityIssuesFound,
     List<String> errors
 ) {
     public static ImportResultDto from(ImportResult result) {
@@ -17,6 +18,7 @@ public record ImportResultDto(
             result.artistsImported(),
             result.concertsImported(),
             result.concertsMarkedDeleted(),
+            result.qualityIssuesFound(),
             result.errors()
         );
     }
