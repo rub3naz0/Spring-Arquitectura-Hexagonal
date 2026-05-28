@@ -12,7 +12,7 @@ class ArtistDtoTest {
     @Test
     void fromShouldMapAllFieldsFromDomain() {
         Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock",
-                "http://img.jpg", "http://web.com", Instant.parse("2026-05-20T10:00:00Z"));
+                "http://img.jpg", "http://web.com", null, Instant.parse("2026-05-20T10:00:00Z"));
 
         ArtistDto dto = ArtistDto.from(artist);
 
@@ -26,7 +26,7 @@ class ArtistDtoTest {
     @Test
     void fromShouldHandleNullImageUrl() {
         Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock",
-                null, "http://web.com", Instant.now());
+                null, "http://web.com", null, Instant.now());
 
         ArtistDto dto = ArtistDto.from(artist);
 
@@ -36,7 +36,7 @@ class ArtistDtoTest {
     @Test
     void fromShouldNotIncludeUpdatedAt() {
         Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock",
-                "http://img.jpg", "http://web.com", Instant.parse("2026-05-20T10:00:00Z"));
+                "http://img.jpg", "http://web.com", null, Instant.parse("2026-05-20T10:00:00Z"));
 
         ArtistDto dto = ArtistDto.from(artist);
 

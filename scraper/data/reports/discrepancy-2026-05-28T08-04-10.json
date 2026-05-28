@@ -1,0 +1,1088 @@
+{
+  "runMode" : "initial",
+  "startedAt" : "2026-05-28T07:58:38.740637Z",
+  "completedAt" : "2026-05-28T08:04:10.189585Z",
+  "totalProcessed" : 852,
+  "totalDiscrepancies" : 108,
+  "items" : [ {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/ool-ya-koo",
+    "timestamp" : "2026-05-28T07:58:43.170016Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/jj-taberna",
+    "timestamp" : "2026-05-28T07:58:57.759572Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/el-tren",
+    "timestamp" : "2026-05-28T07:58:58.262824Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/sala-riff",
+    "timestamp" : "2026-05-28T07:59:03.296006Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/noir-craft",
+    "timestamp" : "2026-05-28T07:59:06.817146Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/lemon-rock",
+    "timestamp" : "2026-05-28T07:59:09.840677Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/rocknrolla",
+    "timestamp" : "2026-05-28T07:59:11.857007Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/liberia-cafe-pub",
+    "timestamp" : "2026-05-28T07:59:12.361568Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/los-olivos-restaurante",
+    "timestamp" : "2026-05-28T07:59:19.415384Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/hospital-real-crucero-y-patio-de-los-marmoles",
+    "timestamp" : "2026-05-28T07:59:24.959719Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/la-lolaina",
+    "timestamp" : "2026-05-28T07:59:39.585120Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/vagomundo-cafe",
+    "timestamp" : "2026-05-28T07:59:53.678826Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/teatro-alhambra",
+    "timestamp" : "2026-05-28T07:59:58.217277Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/catedral-de-granada",
+    "timestamp" : "2026-05-28T08:00:00.740229Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/teatro-la-chumbera",
+    "timestamp" : "2026-05-28T08:00:01.245080Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/el-acorde",
+    "timestamp" : "2026-05-28T08:00:16.352558Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/auditorio-manuel-de-falla",
+    "timestamp" : "2026-05-28T08:00:18.868874Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/palacio-de-congresos-y-exposiciones-de-granada",
+    "timestamp" : "2026-05-28T08:00:33.479943Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "tarragona-el-seminario-centro-tarraconense",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "404",
+    "rawSnippet" : "https://conciertos.club/tarragona/locales/el-seminario-centro-tarraconense",
+    "timestamp" : "2026-05-28T08:00:43.655302Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/paseo-del-prado-de-fuentevaqueros",
+    "timestamp" : "2026-05-28T08:00:56.642588Z"
+  }, {
+    "type" : "FETCH_ERROR",
+    "severity" : "ERROR",
+    "entityType" : "venue",
+    "entityId" : "-locales",
+    "field" : "url",
+    "expected" : "2xx",
+    "actual" : "-1",
+    "rawSnippet" : "https://conciertos.clubhttps://www.conciertosengranada.es/locales/planta-baja",
+    "timestamp" : "2026-05-28T08:00:58.152978Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97132",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "79131",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-ool-ya-koo",
+    "rawSnippet" : "Ool Ya Koo / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115268",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valencia-la-casa-de-la-mar",
+    "rawSnippet" : "La Casa De La Mar / Valencia",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113623",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "alicante-teatro-principal",
+    "rawSnippet" : "Teatro Principal / Alicante",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "100782",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valencia-sala-moon",
+    "rawSnippet" : "Sala Moon / Valencia",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "112904",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-jj-taberna",
+    "rawSnippet" : "JJ Taberna / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114125",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-el-tren",
+    "rawSnippet" : "El Tren / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117088",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-sala-riff",
+    "rawSnippet" : "Sala Riff / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117795",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "pontevedra-vigo-pazo-da-cultura",
+    "rawSnippet" : "Pazo da Cultura / Pontevedra - Vigo",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "119192",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-noir-craft",
+    "rawSnippet" : "Noir Craft / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116864",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-lemon-rock",
+    "rawSnippet" : "Lemon Rock / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116579",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-rocknrolla",
+    "rawSnippet" : "Rocknrolla / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116704",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-liberia-cafe-pub",
+    "rawSnippet" : "Liberia Café Pub / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97133",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "81517",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-ool-ya-koo",
+    "rawSnippet" : "Ool Ya Koo / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114816",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "barcelona-iglesia-del-sagrado-corazon",
+    "rawSnippet" : "Iglesia del Sagrado Corazón / Barcelona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116653",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-el-tren",
+    "rawSnippet" : "El Tren / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117754",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-los-olivos-restaurante",
+    "rawSnippet" : "Los Olivos Restaurante / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114480",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "barcelona-el-molino",
+    "rawSnippet" : "El Molino / Barcelona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "119103",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-hospital-real-crucero-y-patio-de-los-marmoles",
+    "rawSnippet" : "Hospital Real (Crucero y Patio de los Mármoles) / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116816",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valladolid-plaza-mayor",
+    "rawSnippet" : "Plaza Mayor / Valladolid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116919",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-sala-riff",
+    "rawSnippet" : "Sala Riff / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117039",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-la-lolaina",
+    "rawSnippet" : "La Lolaina / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "118387",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "barcelona-iglesia-del-sagrado-corazon",
+    "rawSnippet" : "Iglesia del Sagrado Corazón / Barcelona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115314",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-lemon-rock",
+    "rawSnippet" : "Lemon Rock / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116683",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-rocknrolla",
+    "rawSnippet" : "Rocknrolla / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116705",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-liberia-cafe-pub",
+    "rawSnippet" : "Liberia Café Pub / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97133",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114480",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "barcelona-el-molino",
+    "rawSnippet" : "El Molino / Barcelona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116816",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valladolid-plaza-mayor",
+    "rawSnippet" : "Plaza Mayor / Valladolid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114475",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "cantabria-santander-el-almacen",
+    "rawSnippet" : "El Almacén / Cantabria - Santander",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117226",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-vagomundo-cafe",
+    "rawSnippet" : "Vagomundo Café / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114896",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valencia-ateneo-mercantil",
+    "rawSnippet" : "Ateneo Mercantil / Valencia",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114703",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "jaen-the-garrison",
+    "rawSnippet" : "The Garrison / Jaén",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117254",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-teatro-alhambra",
+    "rawSnippet" : "Teatro Alhambra / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117200",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-catedral",
+    "rawSnippet" : "Catedral / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117341",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-teatro-la-chumbera",
+    "rawSnippet" : "Teatro La Chumbera / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "98636",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "albacete-plaza-de-toros",
+    "rawSnippet" : "Plaza de Toros / Albacete",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114910",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valencia-ateneo-mercantil",
+    "rawSnippet" : "Ateneo Mercantil / Valencia",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116844",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-lemon-rock",
+    "rawSnippet" : "Lemon Rock / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116920",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-sala-riff",
+    "rawSnippet" : "Sala Riff / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117793",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "ourense-auditorio-municipal",
+    "rawSnippet" : "Auditorio Municipal / Ourense",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "111385",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-jj-taberna",
+    "rawSnippet" : "JJ Taberna / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "103741",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "badajoz-plaza-de-toros",
+    "rawSnippet" : "Plaza de Toros / Badajoz",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116496",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-la-lolaina",
+    "rawSnippet" : "La Lolaina / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117729",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-el-acorde",
+    "rawSnippet" : "El Acorde / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97133",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117334",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-auditorio-manuel-de-falla",
+    "rawSnippet" : "Auditorio Manuel de Falla / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117040",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-la-lolaina",
+    "rawSnippet" : "La Lolaina / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116921",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-sala-riff",
+    "rawSnippet" : "Sala Riff / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113624",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "alicante-teatro-principal",
+    "rawSnippet" : "Teatro Principal / Alicante",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "116804",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-ool-ya-koo",
+    "rawSnippet" : "Ool Ya Koo / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97132",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97132",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117105",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-noir-craft",
+    "rawSnippet" : "Noir Craft / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97132",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113625",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "alicante-teatro-principal",
+    "rawSnippet" : "Teatro Principal / Alicante",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "119318",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "murcia-cine-de-verano",
+    "rawSnippet" : "Cine de Verano / Murcia",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97133",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117596",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "zaragoza-parque-san-francisco",
+    "rawSnippet" : "Parque San Francisco / Zaragoza",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114675",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "huelva-parque-central",
+    "rawSnippet" : "Parque central / Huelva",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113588",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "albacete-recinto-ferial",
+    "rawSnippet" : "Recinto Ferial / Albacete",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "118415",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "barcelona-iglesia-del-sagrado-corazon",
+    "rawSnippet" : "Iglesia del Sagrado Corazón / Barcelona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117333",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-palacio-de-congresos-y-exposiciones",
+    "rawSnippet" : "Palacio de Congresos y Exposiciones / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115553",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "barcelona-iglesia-del-sagrado-corazon",
+    "rawSnippet" : "Iglesia del Sagrado Corazón / Barcelona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115726",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-sala-riff",
+    "rawSnippet" : "Sala Riff / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "110522",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "baleares-auditorium",
+    "rawSnippet" : "Auditorium / Baleares",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113779",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "badajoz-teatro-romano",
+    "rawSnippet" : "Teatro Romano / Badajoz",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97133",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117596",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "zaragoza-parque-san-francisco",
+    "rawSnippet" : "Parque San Francisco / Zaragoza",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114675",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "huelva-parque-central",
+    "rawSnippet" : "Parque central / Huelva",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113588",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "albacete-recinto-ferial",
+    "rawSnippet" : "Recinto Ferial / Albacete",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115123",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "alicante-museo-arqueologico",
+    "rawSnippet" : "Museo Arqueológico / Alicante",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115554",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "tarragona-el-seminario-centro-tarraconense",
+    "rawSnippet" : "El Seminario Centro Tarraconense / Tarragona",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "112850",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "malaga-teatro-cervantes",
+    "rawSnippet" : "Teatro Cervantes / Málaga",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "115122",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "alicante-museo-arqueologico",
+    "rawSnippet" : "Museo Arqueológico / Alicante",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117787",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "ourense-auditorio-municipal",
+    "rawSnippet" : "Auditorio Municipal / Ourense",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "109815",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "murcia-espacio-norte",
+    "rawSnippet" : "Espacio Norte / Murcia",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "111124",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "badajoz-teatro-romano",
+    "rawSnippet" : "Teatro Romano / Badajoz",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "117325",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-paseo-del-prado",
+    "rawSnippet" : "Paseo del Prado / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97133",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "114675",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "huelva-parque-central",
+    "rawSnippet" : "Parque central / Huelva",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "118928",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "granada-planta-baja",
+    "rawSnippet" : "Planta Baja / Granada",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "111126",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "badajoz-teatro-romano",
+    "rawSnippet" : "Teatro Romano / Badajoz",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "113076",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "valladolid-cafe-teatro",
+    "rawSnippet" : "Café Teatro / Valladolid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "112867",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "malaga-teatro-cervantes",
+    "rawSnippet" : "Teatro Cervantes / Málaga",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  }, {
+    "type" : "UNKNOWN_VENUE",
+    "severity" : "WARNING",
+    "entityType" : "concert",
+    "entityId" : "97132",
+    "field" : "salaConciertoId",
+    "expected" : "known venue",
+    "actual" : "madrid-teatro-apolo",
+    "rawSnippet" : "Teatro Apolo / Madrid",
+    "timestamp" : "2026-05-28T08:01:02.237911Z"
+  } ]
+}

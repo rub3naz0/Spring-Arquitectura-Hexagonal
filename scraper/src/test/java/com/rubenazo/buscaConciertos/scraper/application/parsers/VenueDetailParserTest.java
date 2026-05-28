@@ -1,0 +1,78 @@
+package com.rubenazo.buscaConciertos.scraper.application.parsers;
+
+import com.rubenazo.buscaConciertos.scraper.domain.Discrepancy;
+import com.rubenazo.buscaConciertos.scraper.domain.DiscrepancyType;
+import com.rubenazo.buscaConciertos.scraper.domain.ScrapedVenue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class VenueDetailParserTest {
+
+    private VenueDetailParser parser;
+
+    @BeforeEach
+    void setUp() {
+        parser = new VenueDetailParser();
+    }
+
+    private String loadFixture(String name) throws IOException {
+        URL resource = getClass().getClassLoader().getResource("html/" + name);
+        return new String(resource.openStream().readAllBytes(), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void parse_allFields_returnsCompleteVenue() throws IOException {
+        String html = loadFixture("venue-detail-happy.html");
+        List<Discrepancy> discrepancies = new ArrayList<>();
+        String sourceUrl = "https://conciertos.club/barcelona/locales/sala-apolo";
+
+        Optional<ScrapedVenue> result = parser.parse(html, "barcelona", "sala-apolo", sourceUrl, discrepancies);
+
+        assertThat(result).isPresent();
+        ScrapedVenue venue = result.get();
+        assertThat(venue.id()).isEqualTo("barcelona-sala-apolo");
+        assertThat(venue.name()).isEqualTo("Sala Apolo");
+        assertThat(venue.city()).isEqualTo("Barcelona");
+        assertThat(venue.province()).isEqualTo("Barcelona");
+        assertThat(venue.phone()).isNull();
+        assertThat(venue.website()).isNull();
+        assertThat(venue.lat()).isEqualTo(41.3735);
+        assertThat(venue.lng()).isEqualTo(2.1700);
+        assertThat(discrepancies).isEmpty();
+    }
+
+    @Test
+    void parse_missingRequiredField_recordsParseError() throws IOException {
+        String html = loadFixture("venue-detail-missing-name.html");
+        List<Discrepancy> discrepancies = new ArrayList<>();
+
+        Optional<ScrapedVenue> result = parser.parse(html, "barcelona", "unknown", "https://url", discrepancies);
+
+        assertThat(result).isEmpty();
+        assertThat(discrepancies).hasSize(1);
+        assertThat(discrepancies.get(0).type()).isEqualTo(DiscrepancyType.PARSE_ERROR);
+        assertThat(discrepancies.get(0).field()).isEqualTo("name");
+    }
+
+    @Test
+    void parse_missingOptionalField_doesNotRecordDiscrepancy() throws IOException {
+        String html = loadFixture("venue-detail-no-optionals.html");
+        List<Discrepancy> discrepancies = new ArrayList<>();
+
+        Optional<ScrapedVenue> result = parser.parse(html, "barcelona", "razzmatazz", "https://url", discrepancies);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().phone()).isNull();
+        assertThat(result.get().lat()).isNull();
+        assertThat(discrepancies).isEmpty();
+    }
+}

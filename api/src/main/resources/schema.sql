@@ -8,7 +8,7 @@ CREATE INDEX IF NOT EXISTS idx_salas_city ON salas_concierto(city);
 
 CREATE TABLE IF NOT EXISTS artists (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, genre TEXT,
-    image_url TEXT, website TEXT, source_url TEXT, updated_at TEXT NOT NULL
+    image_url TEXT, website TEXT, description TEXT, source_url TEXT, updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS concerts (
@@ -40,3 +40,7 @@ CREATE TABLE IF NOT EXISTS data_quality (
     UNIQUE(entity_type, entity_id, field)
 );
 CREATE INDEX IF NOT EXISTS idx_quality_status ON data_quality(status);
+
+INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('artists',          '2020-01-01T00:00:00Z');
+INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('concerts',         '2020-01-01T00:00:00Z');
+INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('salas-concierto',  '2020-01-01T00:00:00Z');

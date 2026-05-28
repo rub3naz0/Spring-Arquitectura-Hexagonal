@@ -4,4 +4,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'conciertos-back'
-include 'shared', 'api'
+include 'shared', 'api', 'scraper'

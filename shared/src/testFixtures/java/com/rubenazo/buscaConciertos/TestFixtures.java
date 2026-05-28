@@ -22,7 +22,7 @@ public final class TestFixtures {
     }
 
     public static Artist anArtist(String id, Instant updatedAt) {
-        return new Artist(id, "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", updatedAt);
+        return new Artist(id, "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, updatedAt);
     }
 
     public static Concert aConcert() {

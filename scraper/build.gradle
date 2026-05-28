@@ -1,0 +1,17 @@
+plugins {
+    id 'org.springframework.boot' version '3.3.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+dependencies {
+    implementation project(':shared')
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.jsoup:jsoup:1.18.1'
+    implementation 'org.xerial:sqlite-jdbc:3.46.0.0'
+    implementation 'org.springframework.boot:spring-boot-starter-json'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation testFixtures(project(':shared'))
+    testImplementation 'com.github.tomakehurst:wiremock-standalone:3.0.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

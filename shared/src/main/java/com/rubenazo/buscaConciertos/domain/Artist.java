@@ -8,5 +8,6 @@ public record Artist(
     String genre,
     String imageUrl,
     String website,
+    String description,
     Instant updatedAt
 ) {}
