@@ -11,7 +11,7 @@ class ArtistTest {
     @Test
     void shouldCreateArtistWithAllFields() {
         Instant now = Instant.parse("2026-05-20T10:00:00Z");
-        Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, now);
+        Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, null, now);
 
         assertThat(artist.id()).isEqualTo("a1");
         assertThat(artist.name()).isEqualTo("Vetusta Morla");
@@ -23,7 +23,7 @@ class ArtistTest {
 
     @Test
     void shouldSupportNullOptionalFields() {
-        Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock", null, null, null, Instant.now());
+        Artist artist = new Artist("a1", "Vetusta Morla", "Indie Rock", null, null, null, null, Instant.now());
 
         assertThat(artist.imageUrl()).isNull();
         assertThat(artist.website()).isNull();
@@ -32,8 +32,8 @@ class ArtistTest {
     @Test
     void shouldBeEqualForIdenticalValues() {
         Instant now = Instant.parse("2026-05-20T10:00:00Z");
-        Artist a = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, now);
-        Artist b = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, now);
+        Artist a = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, null, now);
+        Artist b = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, null, now);
 
         assertThat(a).isEqualTo(b);
         assertThat(a.hashCode()).isEqualTo(b.hashCode());
@@ -42,8 +42,8 @@ class ArtistTest {
     @Test
     void shouldNotBeEqualWhenIdDiffers() {
         Instant now = Instant.parse("2026-05-20T10:00:00Z");
-        Artist a = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, now);
-        Artist b = new Artist("a2", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, now);
+        Artist a = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, null, now);
+        Artist b = new Artist("a2", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, null, now);
 
         assertThat(a).isNotEqualTo(b);
     }

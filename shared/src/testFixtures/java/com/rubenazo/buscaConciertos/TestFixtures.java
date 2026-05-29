@@ -22,7 +22,7 @@ public final class TestFixtures {
     }
 
     public static Artist anArtist(String id, Instant updatedAt) {
-        return new Artist(id, "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, updatedAt);
+        return new Artist(id, "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, null, updatedAt);
     }
 
     public static Concert aConcert() {
@@ -30,12 +30,12 @@ public final class TestFixtures {
     }
 
     public static Concert aConcert(LocalDate date, Instant updatedAt) {
-        return new Concert("c1", "sala1", List.of("a1", "a2"), date, "21:00", 25.0,
+        return new Concert("c1", "sala1", List.of("a1", "a2"), date, "21:00", "25€",
                 "http://ticket", "http://source", updatedAt);
     }
 
     public static Concert aConcert(String id, LocalDate date, Instant updatedAt) {
-        return new Concert(id, "sala1", List.of("a1"), date, "21:00", 25.0,
+        return new Concert(id, "sala1", List.of("a1"), date, "21:00", "25€",
                 "http://ticket", "http://source", updatedAt);
     }
 
@@ -45,6 +45,6 @@ public final class TestFixtures {
 
     public static SalaConcierto aSala(String id, Instant updatedAt) {
         return new SalaConcierto(id, "Sala Apolo", "C/ Nou de la Rambla 113", "Barcelona",
-                "Barcelona", 41.3735, 2.1700, "933441001", "http://sala.com", "http://img.jpg", updatedAt);
+                "Barcelona", 41.3735, 2.1700, "933441001", "http://sala.com", "http://img.jpg", null, updatedAt);
     }
 }

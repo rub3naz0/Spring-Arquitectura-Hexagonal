@@ -13,7 +13,8 @@ public record SalaConciertoDto(
     Double lng,
     String phone,
     String website,
-    @JsonProperty("image_url") String imageUrl
+    @JsonProperty("image_url") String imageUrl,
+    @JsonProperty("source_url") String sourceUrl
 ) {
     public static SalaConciertoDto from(SalaConcierto sala) {
         return new SalaConciertoDto(
@@ -26,7 +27,8 @@ public record SalaConciertoDto(
             sala.lng(),
             sala.phone(),
             sala.website(),
-            sala.imageUrl()
+            sala.imageUrl(),
+            sala.sourceUrl()
         );
     }
 }

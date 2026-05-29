@@ -11,7 +11,7 @@ public record ConcertDto(
     @JsonProperty("artist_ids") List<String> artistIds,
     String date,
     String time,
-    Double price,
+    String price,
     @JsonProperty("ticket_url") String ticketUrl,
     @JsonProperty("source_url") String sourceUrl,
     @JsonProperty("updated_at") String updatedAt

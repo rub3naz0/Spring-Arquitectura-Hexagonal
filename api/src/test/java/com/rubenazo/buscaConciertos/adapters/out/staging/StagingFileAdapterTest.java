@@ -129,7 +129,7 @@ class StagingFileAdapterTest {
                   "artist_ids": ["artist1", "artist2"],
                   "date": "2026-07-15",
                   "time": "21:00",
-                  "price": 25.0,
+                  "price": "25€",
                   "ticket_url": "http://tickets.test",
                   "source_url": "http://source.test",
                   "updated_at": "2026-05-18T10:00:00Z"

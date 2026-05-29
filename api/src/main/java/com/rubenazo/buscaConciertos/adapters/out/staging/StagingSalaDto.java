@@ -16,10 +16,11 @@ public record StagingSalaDto(
     String phone,
     String website,
     @JsonAlias("image_url") String imageUrl,
+    @JsonAlias("source_url") String sourceUrl,
     @JsonAlias("updated_at") String updatedAt
 ) {
     public SalaConcierto toDomain() {
         return new SalaConcierto(id, name, address, city, province, lat, lng,
-            phone, website, imageUrl, Instant.parse(updatedAt));
+            phone, website, imageUrl, sourceUrl, Instant.parse(updatedAt));
     }
 }

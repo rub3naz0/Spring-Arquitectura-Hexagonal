@@ -9,7 +9,8 @@ public record ArtistDto(
     String genre,
     @JsonProperty("image_url") String imageUrl,
     String website,
-    String description
+    String description,
+    @JsonProperty("source_url") String sourceUrl
 ) {
     public static ArtistDto from(Artist artist) {
         return new ArtistDto(
@@ -18,7 +19,8 @@ public record ArtistDto(
             artist.genre(),
             artist.imageUrl(),
             artist.website(),
-            artist.description()
+            artist.description(),
+            artist.sourceUrl()
         );
     }
 }

@@ -6,7 +6,7 @@
       "artist_ids": ["artist_vetusta-morla"],
       "date": "2026-05-15",
       "time": "21:00",
-      "price": 25.00,
+      "price": "25€",
       "ticket_url": "https://entradas.example.com/vetusta-morla-sol",
       "source_url": "https://salasol.com/eventos/vetusta-morla",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -17,7 +17,7 @@
       "artist_ids": ["artist_rozalen"],
       "date": "2026-05-10",
       "time": "20:30",
-      "price": 30.00,
+      "price": "30€",
       "ticket_url": "https://entradas.example.com/rozalen-razzmatazz",
       "source_url": "https://www.salarazzmatazz.com/eventos/rozalen",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -28,7 +28,7 @@
       "artist_ids": ["artist_leiva"],
       "date": "2026-06-25",
       "time": "21:30",
-      "price": 28.00,
+      "price": "28€",
       "ticket_url": "https://entradas.example.com/leiva-riviera",
       "source_url": "https://salariviera.com/eventos/leiva",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -39,7 +39,7 @@
       "artist_ids": ["artist_rodrigo-cuevas"],
       "date": "2026-06-28",
       "time": "20:00",
-      "price": 18.00,
+      "price": "18€",
       "ticket_url": null,
       "source_url": "https://www.kafeantzokia.eus/eventos/rodrigo-cuevas",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -50,7 +50,7 @@
       "artist_ids": ["artist_love-of-lesbian"],
       "date": "2026-07-01",
       "time": "21:00",
-      "price": 32.00,
+      "price": "32€",
       "ticket_url": "https://entradas.example.com/lol-apolo",
       "source_url": "https://www.sala-apolo.com/eventos/love-of-lesbian",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -72,7 +72,7 @@
       "artist_ids": ["artist_arde-bogota"],
       "date": "2026-07-10",
       "time": "21:00",
-      "price": 35.00,
+      "price": "35€",
       "ticket_url": "https://entradas.example.com/arde-bogota-wizink",
       "source_url": "https://www.wizinkcenter.es/eventos/arde-bogota",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -83,7 +83,7 @@
       "artist_ids": ["artist_rigoberta-bandini"],
       "date": "2026-07-15",
       "time": "20:30",
-      "price": 22.00,
+      "price": "22€",
       "ticket_url": "https://entradas.example.com/rigoberta-bikini",
       "source_url": "https://www.bikinibcn.com/eventos/rigoberta-bandini",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -94,7 +94,7 @@
       "artist_ids": ["artist_leiva"],
       "date": "2026-07-20",
       "time": "21:00",
-      "price": 28.00,
+      "price": "28€",
       "ticket_url": "https://entradas.example.com/leiva-razzmatazz",
       "source_url": "https://www.salarazzmatazz.com/eventos/leiva",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -105,7 +105,7 @@
       "artist_ids": ["artist_amaral", "artist_zahara"],
       "date": "2026-07-25",
       "time": "20:00",
-      "price": 30.00,
+      "price": "30€",
       "ticket_url": "https://entradas.example.com/amaral-zahara-but",
       "source_url": "https://www.salabut.com/eventos/amaral-zahara",
       "updated_at": "2026-05-23T18:57:49Z"
@@ -116,7 +116,7 @@
       "artist_ids": ["artist_shinova", "artist_xoel-lopez"],
       "date": "2026-08-02",
       "time": "20:30",
-      "price": 20.00,
+      "price": "20€",
       "ticket_url": null,
       "source_url": "https://www.jimmyjazzgasteiz.com/eventos/shinova-xoel-lopez",
       "updated_at": "2026-05-23T18:57:49Z"

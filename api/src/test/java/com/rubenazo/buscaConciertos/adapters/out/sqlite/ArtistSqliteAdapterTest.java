@@ -73,7 +73,7 @@ class ArtistSqliteAdapterTest {
     }
 
     @Test
-    void findModifiedAfter_excludesExactTimestamp() {
+    void findModifiedAfter_includesExactTimestamp() {
         Instant since = Instant.parse("2026-05-18T00:00:00Z");
         jdbcTemplate.update(
             "INSERT INTO artists(id, name, genre, image_url, website, updated_at) VALUES (?,?,?,?,?,?)",
@@ -82,6 +82,7 @@ class ArtistSqliteAdapterTest {
 
         var result = adapter.findModifiedAfter(since);
 
-        assertThat(result).isEmpty();
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).id()).isEqualTo("a1");
     }
 }

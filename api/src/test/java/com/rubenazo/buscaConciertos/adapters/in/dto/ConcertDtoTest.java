@@ -17,7 +17,7 @@ class ConcertDtoTest {
     @Test
     void fromShouldMapAllFieldsFromDomain() {
         Concert concert = new Concert("c1", "sala1", List.of("a1", "a2"), date,
-                "21:00", 25.0, "http://ticket", "http://source", updatedAt);
+                "21:00", "25€", "http://ticket", "http://source", updatedAt);
 
         ConcertDto dto = ConcertDto.from(concert);
 
@@ -25,7 +25,7 @@ class ConcertDtoTest {
         assertThat(dto.salaConciertoId()).isEqualTo("sala1");
         assertThat(dto.artistIds()).containsExactly("a1", "a2");
         assertThat(dto.time()).isEqualTo("21:00");
-        assertThat(dto.price()).isEqualTo(25.0);
+        assertThat(dto.price()).isEqualTo("25€");
         assertThat(dto.ticketUrl()).isEqualTo("http://ticket");
         assertThat(dto.sourceUrl()).isEqualTo("http://source");
     }
@@ -33,7 +33,7 @@ class ConcertDtoTest {
     @Test
     void fromShouldConvertDateToString() {
         Concert concert = new Concert("c1", "sala1", List.of(), date,
-                "21:00", 25.0, null, null, updatedAt);
+                "21:00", "25€", null, null, updatedAt);
 
         ConcertDto dto = ConcertDto.from(concert);
 
@@ -43,7 +43,7 @@ class ConcertDtoTest {
     @Test
     void fromShouldConvertUpdatedAtToString() {
         Concert concert = new Concert("c1", "sala1", List.of(), date,
-                "21:00", 25.0, null, null, updatedAt);
+                "21:00", "25€", null, null, updatedAt);
 
         ConcertDto dto = ConcertDto.from(concert);
 
@@ -54,7 +54,7 @@ class ConcertDtoTest {
     void fromShouldPreserveArtistIdsList() {
         List<String> artistIds = List.of("a1", "a2", "a3");
         Concert concert = new Concert("c1", "sala1", artistIds, date,
-                "21:00", 25.0, null, null, updatedAt);
+                "21:00", "25€", null, null, updatedAt);
 
         ConcertDto dto = ConcertDto.from(concert);
 

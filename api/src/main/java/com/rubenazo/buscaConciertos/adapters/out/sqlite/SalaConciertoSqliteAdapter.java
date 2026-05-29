@@ -29,6 +29,7 @@ public class SalaConciertoSqliteAdapter implements SalaConciertoRepositoryPort, 
         rs.getString("phone"),
         rs.getString("website"),
         rs.getString("image_url"),
+        rs.getString("source_url"),
         Instant.parse(rs.getString("updated_at"))
     );
 
@@ -39,7 +40,7 @@ public class SalaConciertoSqliteAdapter implements SalaConciertoRepositoryPort, 
     @Override
     public List<SalaConcierto> findAll() {
         return jdbcTemplate.query(
-            "SELECT id, name, address, city, province, lat, lng, phone, website, image_url, updated_at FROM salas_concierto",
+            "SELECT id, name, address, city, province, lat, lng, phone, website, image_url, source_url, updated_at FROM salas_concierto",
             ROW_MAPPER
         );
     }
@@ -47,7 +48,7 @@ public class SalaConciertoSqliteAdapter implements SalaConciertoRepositoryPort, 
     @Override
     public List<SalaConcierto> findModifiedAfter(Instant since) {
         return jdbcTemplate.query(
-            "SELECT id, name, address, city, province, lat, lng, phone, website, image_url, updated_at FROM salas_concierto WHERE updated_at > ?",
+            "SELECT id, name, address, city, province, lat, lng, phone, website, image_url, source_url, updated_at FROM salas_concierto WHERE updated_at >= ?",
             ROW_MAPPER,
             since.toString()
         );
@@ -56,17 +57,17 @@ public class SalaConciertoSqliteAdapter implements SalaConciertoRepositoryPort, 
     @Override
     public void upsert(SalaConcierto sala) {
         jdbcTemplate.update("""
-            INSERT INTO salas_concierto(id, name, address, city, province, lat, lng, phone, website, image_url, updated_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+            INSERT INTO salas_concierto(id, name, address, city, province, lat, lng, phone, website, image_url, source_url, updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET
                 name=excluded.name, address=excluded.address, city=excluded.city,
                 province=excluded.province, lat=excluded.lat, lng=excluded.lng,
                 phone=excluded.phone, website=excluded.website, image_url=excluded.image_url,
-                updated_at=excluded.updated_at
+                source_url=excluded.source_url, updated_at=excluded.updated_at
             """,
             sala.id(), sala.name(), sala.address(), sala.city(), sala.province(),
             sala.lat(), sala.lng(), sala.phone(), sala.website(), sala.imageUrl(),
-            sala.updatedAt().toString()
+            sala.sourceUrl(), sala.updatedAt().toString()
         );
     }
 

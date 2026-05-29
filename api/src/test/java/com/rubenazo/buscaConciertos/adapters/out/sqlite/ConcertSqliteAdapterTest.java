@@ -35,7 +35,7 @@ class ConcertSqliteAdapterTest {
         jdbcTemplate.execute("""
             CREATE TABLE IF NOT EXISTS concerts (
                 id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
-                date TEXT NOT NULL, time TEXT, price REAL, ticket_url TEXT,
+                date TEXT NOT NULL, time TEXT, price TEXT, ticket_url TEXT,
                 source_url TEXT NOT NULL, updated_at TEXT NOT NULL,
                 deleted INTEGER NOT NULL DEFAULT 0
             )
@@ -63,7 +63,7 @@ class ConcertSqliteAdapterTest {
     private void insertConcert(String id, String date, String updatedAt, int deleted) {
         jdbcTemplate.update(
             "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            id, "sala1", date, "21:00", 25.0, "http://ticket", "http://source", updatedAt, deleted
+            id, "sala1", date, "21:00", "25€", "http://ticket", "http://source", updatedAt, deleted
         );
     }
 
@@ -130,21 +130,43 @@ class ConcertSqliteAdapterTest {
     }
 
     @Test
-    void getDeletedIds_returnsOnlyDeletedConcertIds() {
+    void getDeletedIds_nullSince_returnsAllDeletedIds() {
         insertConcert("c-active1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
         insertConcert("c-active2", "2026-06-20", "2026-05-01T00:00:00Z", 0);
         insertConcert("c-deleted", "2026-06-25", "2026-05-01T00:00:00Z", 1);
 
-        var result = adapter.getDeletedIds();
+        var result = adapter.getDeletedIds(null);
 
         assertThat(result).containsExactly("c-deleted");
     }
 
     @Test
-    void getDeletedIds_returnsEmptyWhenNoneDeleted() {
+    void getDeletedIds_nullSince_returnsEmptyWhenNoneDeleted() {
         insertConcert("c-active", "2026-06-15", "2026-05-01T00:00:00Z", 0);
 
-        assertThat(adapter.getDeletedIds()).isEmpty();
+        assertThat(adapter.getDeletedIds(null)).isEmpty();
+    }
+
+    @Test
+    void getDeletedIds_withSince_returnsOnlyDeletedAfterSince() {
+        insertConcert("c-deleted-old", "2026-06-25", "2026-05-10T00:00:00Z", 1);
+        insertConcert("c-deleted-new", "2026-06-26", "2026-05-25T00:00:00Z", 1);
+
+        Instant since = Instant.parse("2026-05-15T00:00:00Z");
+        var result = adapter.getDeletedIds(since);
+
+        assertThat(result).containsExactly("c-deleted-new");
+    }
+
+    @Test
+    void getDeletedIds_withSince_excludesActiveEvenIfUpdatedAfterSince() {
+        insertConcert("c-active-new", "2026-06-15", "2026-05-25T00:00:00Z", 0);
+        insertConcert("c-deleted-new", "2026-06-20", "2026-05-25T00:00:00Z", 1);
+
+        Instant since = Instant.parse("2026-05-15T00:00:00Z");
+        var result = adapter.getDeletedIds(since);
+
+        assertThat(result).containsExactly("c-deleted-new");
     }
 
     @Test

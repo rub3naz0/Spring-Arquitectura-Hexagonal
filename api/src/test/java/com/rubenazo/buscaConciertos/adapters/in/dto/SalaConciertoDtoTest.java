@@ -13,7 +13,7 @@ class SalaConciertoDtoTest {
     void fromShouldMapAllFieldsFromDomain() {
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla 113",
                 "Barcelona", "Barcelona", 41.3735, 2.1700, "933441001",
-                "http://sala.com", "http://img.jpg", Instant.parse("2026-05-20T10:00:00Z"));
+                "http://sala.com", "http://img.jpg", null, Instant.parse("2026-05-20T10:00:00Z"));
 
         SalaConciertoDto dto = SalaConciertoDto.from(sala);
 
@@ -32,7 +32,7 @@ class SalaConciertoDtoTest {
     @Test
     void fromShouldHandleNullCoordinates() {
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla 113",
-                "Barcelona", "Barcelona", null, null, null, null, null, Instant.now());
+                "Barcelona", "Barcelona", null, null, null, null, null, null, Instant.now());
 
         SalaConciertoDto dto = SalaConciertoDto.from(sala);
 
@@ -44,7 +44,7 @@ class SalaConciertoDtoTest {
     void fromShouldNotIncludeUpdatedAt() {
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla 113",
                 "Barcelona", "Barcelona", 41.3735, 2.1700, "933441001",
-                "http://sala.com", "http://img.jpg", Instant.parse("2026-05-20T10:00:00Z"));
+                "http://sala.com", "http://img.jpg", null, Instant.parse("2026-05-20T10:00:00Z"));
 
         SalaConciertoDto dto = SalaConciertoDto.from(sala);
 

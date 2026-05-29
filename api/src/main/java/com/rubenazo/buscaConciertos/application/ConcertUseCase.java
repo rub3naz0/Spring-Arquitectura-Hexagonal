@@ -30,6 +30,6 @@ public class ConcertUseCase implements ConcertInputPort {
     @Override
     public ConcertSyncResponse getConcerts(Instant since) {
         List<Concert> data = since == null ? repo.findAll() : repo.findModifiedAfter(since);
-        return new ConcertSyncResponse(syncMeta.getLastModified("concerts"), data, repo.getDeletedIds());
+        return new ConcertSyncResponse(syncMeta.getLastModified("concerts"), data, repo.getDeletedIds(since));
     }
 }

@@ -12,7 +12,7 @@ class SalaConciertoTest {
     void shouldCreateSalaConciertoWithAllFields() {
         Instant now = Instant.parse("2026-05-20T10:00:00Z");
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla 113",
-                "Barcelona", "Barcelona", 41.3735, 2.1700, "933441001", "http://sala.com", "http://img.jpg", now);
+                "Barcelona", "Barcelona", 41.3735, 2.1700, "933441001", "http://sala.com", "http://img.jpg", null, now);
 
         assertThat(sala.id()).isEqualTo("s1");
         assertThat(sala.name()).isEqualTo("Sala Apolo");
@@ -30,7 +30,7 @@ class SalaConciertoTest {
     @Test
     void shouldSupportNullOptionalFields() {
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla 113",
-                "Barcelona", "Barcelona", null, null, null, null, null, Instant.now());
+                "Barcelona", "Barcelona", null, null, null, null, null, null, Instant.now());
 
         assertThat(sala.lat()).isNull();
         assertThat(sala.lng()).isNull();

@@ -77,7 +77,7 @@ class DataQualityIntegrationTest {
     void approveArtistSuggestion_writesFieldAndBumpsSyncMeta() throws Exception {
         // Insert a real artist with null genre
         Artist artist = new Artist("a1", "Vetusta Morla", null,
-                null, null, null, BASE_TIME);
+                null, null, null, null, BASE_TIME);
         artistWritePort.upsert(artist);
 
         // Simulate detection: insert a data_quality row manually (as ImportUseCase would)
@@ -119,7 +119,7 @@ class DataQualityIntegrationTest {
         // Insert a real sala with null phone
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla, 113",
                 "Barcelona", "Barcelona", 41.374, 2.168,
-                null, null, null, BASE_TIME);
+                null, null, null, null, BASE_TIME);
         salaConciertoWritePort.upsert(sala);
 
         // Insert data_quality row
@@ -150,7 +150,7 @@ class DataQualityIntegrationTest {
     @Test
     void rejectSuggestion_setsStatusRejectedAndDoesNotBumpSync() throws Exception {
         Artist artist = new Artist("a2", "Sidonie", null,
-                null, null, null, BASE_TIME);
+                null, null, null, null, BASE_TIME);
         artistWritePort.upsert(artist);
 
         DataQuality dq = new DataQuality(null, "artist", "a2", "genre", "auto_found",
@@ -191,7 +191,7 @@ class DataQualityIntegrationTest {
     @Test
     void approve_returns409WhenAlreadyApproved() throws Exception {
         Artist artist = new Artist("a3", "M Clan", null,
-                null, null, null, BASE_TIME);
+                null, null, null, null, BASE_TIME);
         artistWritePort.upsert(artist);
 
         DataQuality dq = new DataQuality(null, "artist", "a3", "genre", "approved",

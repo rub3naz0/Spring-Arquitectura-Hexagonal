@@ -209,7 +209,7 @@ class ImportUseCaseTest {
     @Test
     void importStagingData_callsSaveAllForMissingArtistField() {
         // Artist with null genre — should trigger quality detection
-        Artist artistMissingGenre = new Artist("a1", "Vetusta Morla", null, "http://img.jpg", "http://web.com", null, FIXED_NOW);
+        Artist artistMissingGenre = new Artist("a1", "Vetusta Morla", null, "http://img.jpg", "http://web.com", null, null, FIXED_NOW);
 
         when(stagingData.hasData()).thenReturn(true);
         when(stagingData.readSalas()).thenReturn(List.of());
@@ -231,7 +231,7 @@ class ImportUseCaseTest {
     @Test
     void importStagingData_doesNotCallSaveAllForFullArtist() {
         // Artist with all monitored fields populated — no detection
-        Artist fullArtist = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", "Some desc", FIXED_NOW);
+        Artist fullArtist = new Artist("a1", "Vetusta Morla", "Indie Rock", "http://img.jpg", "http://web.com", null, "Some desc", FIXED_NOW);
 
         when(stagingData.hasData()).thenReturn(true);
         when(stagingData.readSalas()).thenReturn(List.of());
@@ -249,7 +249,7 @@ class ImportUseCaseTest {
 
     @Test
     void importStagingData_usesSnakeCaseForImageUrlField_artists() {
-        Artist artistMissingImage = new Artist("a1", "Vetusta Morla", "Indie Rock", null, "http://web.com", "desc", FIXED_NOW);
+        Artist artistMissingImage = new Artist("a1", "Vetusta Morla", "Indie Rock", null, "http://web.com", null, "desc", FIXED_NOW);
 
         when(stagingData.hasData()).thenReturn(true);
         when(stagingData.readSalas()).thenReturn(List.of());
@@ -271,7 +271,7 @@ class ImportUseCaseTest {
     void importStagingData_usesSnakeCaseForImageUrlField_salas() {
         var salaMissingImage = new com.rubenazo.buscaConciertos.domain.SalaConcierto(
             "s1", "Sala Apolo", "Calle X", "Barcelona", "Barcelona",
-            41.0, 2.0, "+34 933", "http://web.com", null, FIXED_NOW
+            41.0, 2.0, "+34 933", "http://web.com", null, null, FIXED_NOW
         );
 
         when(stagingData.hasData()).thenReturn(true);
@@ -321,7 +321,7 @@ class ImportUseCaseTest {
     void importStagingData_doesNotDetectConcertFieldsWhenPresent() {
         Concert fullConcert = new Concert(
             "c1", "sala1", List.of("a1"), java.time.LocalDate.of(2026, 8, 1),
-            "21:00", 20.0, "http://tickets.com", "http://source", FIXED_NOW
+            "21:00", "20€", "http://tickets.com", "http://source", FIXED_NOW
         );
 
         when(stagingData.hasData()).thenReturn(true);

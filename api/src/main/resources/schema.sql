@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS artists (
 
 CREATE TABLE IF NOT EXISTS concerts (
     id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
-    date TEXT NOT NULL, time TEXT, price REAL, ticket_url TEXT,
+    date TEXT NOT NULL, time TEXT, price TEXT, ticket_url TEXT,
     source_url TEXT NOT NULL, updated_at TEXT NOT NULL,
     deleted INTEGER NOT NULL DEFAULT 0
 );

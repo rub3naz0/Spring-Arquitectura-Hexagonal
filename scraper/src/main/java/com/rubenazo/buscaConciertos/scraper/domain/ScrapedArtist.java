@@ -14,6 +14,6 @@ public record ScrapedArtist(
     String description
 ) {
     public Artist toDomain(Instant updatedAt) {
-        return new Artist(id, name, genre, imageUrl, website, description, updatedAt);
+        return new Artist(id, name, genre, imageUrl, website, sourceUrl, description, updatedAt);
     }
 }

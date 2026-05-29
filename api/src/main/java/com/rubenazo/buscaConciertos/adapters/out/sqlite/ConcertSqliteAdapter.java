@@ -31,7 +31,7 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
             artistIds,
             LocalDate.parse(rs.getString("date")),
             rs.getString("time"),
-            rs.getObject("price") != null ? rs.getDouble("price") : null,
+            rs.getString("price"),
             rs.getString("ticket_url"),
             rs.getString("source_url"),
             Instant.parse(rs.getString("updated_at"))
@@ -70,7 +70,7 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
                    GROUP_CONCAT(ca.artist_id) as artist_ids
             FROM concerts c
             LEFT JOIN (SELECT * FROM concert_artists ORDER BY position) ca ON c.id = ca.concert_id
-            WHERE c.date >= ? AND c.deleted = 0 AND c.updated_at > ?
+            WHERE c.date >= ? AND c.deleted = 0 AND c.updated_at >= ?
             GROUP BY c.id
             ORDER BY c.date
             """,
@@ -81,8 +81,15 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
     }
 
     @Override
-    public List<String> getDeletedIds() {
-        return jdbcTemplate.queryForList("SELECT id FROM concerts WHERE deleted = 1", String.class);
+    public List<String> getDeletedIds(Instant since) {
+        if (since == null) {
+            return jdbcTemplate.queryForList("SELECT id FROM concerts WHERE deleted = 1", String.class);
+        }
+        return jdbcTemplate.queryForList(
+            "SELECT id FROM concerts WHERE deleted = 1 AND updated_at >= ?",
+            String.class,
+            since.toString()
+        );
     }
 
     @Override
@@ -110,7 +117,10 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
 
     @Override
     public int markDeleted(String concertId) {
-        return jdbcTemplate.update("UPDATE concerts SET deleted = 1 WHERE id = ?", concertId);
+        return jdbcTemplate.update(
+            "UPDATE concerts SET deleted = 1, updated_at = ? WHERE id = ?",
+            Instant.now(clock).toString(), concertId
+        );
     }
 
     @Override

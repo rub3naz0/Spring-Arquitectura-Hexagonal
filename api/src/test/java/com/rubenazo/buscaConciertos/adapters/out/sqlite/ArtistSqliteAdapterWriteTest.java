@@ -38,7 +38,7 @@ class ArtistSqliteAdapterWriteTest {
         var artist = new Artist(
             "a1", "Vetusta Morla", "Indie Rock",
             "https://img.vetusta.com/logo.jpg", "https://vetusta.com",
-            null, Instant.parse("2026-05-20T10:00:00Z")
+            null, null, Instant.parse("2026-05-20T10:00:00Z")
         );
 
         adapter.upsert(artist);
@@ -60,7 +60,7 @@ class ArtistSqliteAdapterWriteTest {
         var artist = new Artist(
             "a1", "New Name", "New Genre",
             "https://img.new.com/logo.jpg", "https://new.com",
-            null, Instant.parse("2026-05-20T10:00:00Z")
+            null, null, Instant.parse("2026-05-20T10:00:00Z")
         );
 
         adapter.upsert(artist);
@@ -76,7 +76,7 @@ class ArtistSqliteAdapterWriteTest {
         var artist = new Artist(
             "a2", "Minimal Artist", null,
             null, null,
-            null, Instant.parse("2026-05-21T00:00:00Z")
+            null, null, Instant.parse("2026-05-21T00:00:00Z")
         );
 
         adapter.upsert(artist);

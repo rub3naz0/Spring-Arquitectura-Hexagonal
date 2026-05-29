@@ -76,7 +76,7 @@ class ConcertUseCaseTest {
     void getConcertsShouldReturnAllWhenSinceIsNull() {
         List<Concert> allConcerts = List.of(aConcert());
         when(repo.findAll()).thenReturn(allConcerts);
-        when(repo.getDeletedIds()).thenReturn(List.of("c99"));
+        when(repo.getDeletedIds(null)).thenReturn(List.of("c99"));
         when(syncMeta.getLastModified("concerts")).thenReturn(LAST_MODIFIED);
 
         ConcertSyncResponse response = useCase.getConcerts(null);
@@ -90,7 +90,7 @@ class ConcertUseCaseTest {
     void getConcertsShouldReturnModifiedWhenSinceProvided() {
         List<Concert> modified = List.of(aConcert());
         when(repo.findModifiedAfter(OLD_TIMESTAMP)).thenReturn(modified);
-        when(repo.getDeletedIds()).thenReturn(List.of());
+        when(repo.getDeletedIds(OLD_TIMESTAMP)).thenReturn(List.of());
         when(syncMeta.getLastModified("concerts")).thenReturn(LAST_MODIFIED);
 
         ConcertSyncResponse response = useCase.getConcerts(OLD_TIMESTAMP);
@@ -104,7 +104,7 @@ class ConcertUseCaseTest {
     void getConcertsShouldIncludeDeletedIds() {
         List<String> deletedIds = List.of("c10", "c20");
         when(repo.findAll()).thenReturn(List.of());
-        when(repo.getDeletedIds()).thenReturn(deletedIds);
+        when(repo.getDeletedIds(null)).thenReturn(deletedIds);
         when(syncMeta.getLastModified("concerts")).thenReturn(LAST_MODIFIED);
 
         ConcertSyncResponse response = useCase.getConcerts(null);
@@ -115,7 +115,7 @@ class ConcertUseCaseTest {
     @Test
     void getConcertsShouldSetTimestampFromSyncMetadata() {
         when(repo.findAll()).thenReturn(List.of());
-        when(repo.getDeletedIds()).thenReturn(List.of());
+        when(repo.getDeletedIds(null)).thenReturn(List.of());
         when(syncMeta.getLastModified("concerts")).thenReturn(LAST_MODIFIED);
 
         ConcertSyncResponse response = useCase.getConcerts(null);
@@ -124,13 +124,26 @@ class ConcertUseCaseTest {
     }
 
     @Test
-    void getConcertsShouldAlwaysCallGetDeletedIdsRegardlessOfSince() {
-        when(repo.findModifiedAfter(any())).thenReturn(List.of());
-        when(repo.getDeletedIds()).thenReturn(List.of());
+    void getConcertsShouldPassSinceToGetDeletedIds() {
+        when(repo.findModifiedAfter(OLD_TIMESTAMP)).thenReturn(List.of());
+        when(repo.getDeletedIds(OLD_TIMESTAMP)).thenReturn(List.of("c-old-deleted"));
         when(syncMeta.getLastModified("concerts")).thenReturn(LAST_MODIFIED);
 
-        useCase.getConcerts(OLD_TIMESTAMP);
+        ConcertSyncResponse response = useCase.getConcerts(OLD_TIMESTAMP);
 
-        verify(repo).getDeletedIds();
+        verify(repo).getDeletedIds(OLD_TIMESTAMP);
+        assertThat(response.deletedIds()).containsExactly("c-old-deleted");
+    }
+
+    @Test
+    void getConcertsShouldPassNullSinceToGetDeletedIdsOnFirstSync() {
+        when(repo.findAll()).thenReturn(List.of());
+        when(repo.getDeletedIds(null)).thenReturn(List.of("c-hist"));
+        when(syncMeta.getLastModified("concerts")).thenReturn(LAST_MODIFIED);
+
+        ConcertSyncResponse response = useCase.getConcerts(null);
+
+        verify(repo).getDeletedIds(null);
+        assertThat(response.deletedIds()).containsExactly("c-hist");
     }
 }

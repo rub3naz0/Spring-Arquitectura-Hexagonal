@@ -1,9 +1,11 @@
 package com.rubenazo.buscaConciertos.application;
 
 import com.rubenazo.buscaConciertos.application.ports.in.DataQualityInputPort;
+import com.rubenazo.buscaConciertos.application.ports.out.ArtistRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.ArtistWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.DataQualityRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.DataQualityWritePort;
+import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.SyncMetadataWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.TavilySearchPort;
@@ -21,7 +23,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -47,6 +51,8 @@ public class DataQualityUseCase implements DataQualityInputPort {
     private final SyncMetadataWritePort syncMetadataWritePort;
     private final Clock clock;
     private final int maxCallsPerImport;
+    private final ArtistRepositoryPort artistRepository;
+    private final SalaConciertoRepositoryPort salaRepository;
 
     public DataQualityUseCase(
         DataQualityRepositoryPort repository,
@@ -56,7 +62,9 @@ public class DataQualityUseCase implements DataQualityInputPort {
         SalaConciertoWritePort salaConciertoWritePort,
         SyncMetadataWritePort syncMetadataWritePort,
         Clock clock,
-        @Value("${app.tavily.max-calls-per-import:20}") int maxCallsPerImport
+        @Value("${app.tavily.max-calls-per-import:20}") int maxCallsPerImport,
+        ArtistRepositoryPort artistRepository,
+        SalaConciertoRepositoryPort salaRepository
     ) {
         this.repository = repository;
         this.writer = writer;
@@ -66,6 +74,8 @@ public class DataQualityUseCase implements DataQualityInputPort {
         this.syncMetadataWritePort = syncMetadataWritePort;
         this.clock = clock;
         this.maxCallsPerImport = maxCallsPerImport;
+        this.artistRepository = artistRepository;
+        this.salaRepository = salaRepository;
     }
 
     @Async
@@ -75,6 +85,11 @@ public class DataQualityUseCase implements DataQualityInputPort {
         if (missingRows.isEmpty()) {
             return;
         }
+
+        // Build slug→name lookup for natural-language Tavily queries
+        Map<String, String> namesBySlug = new HashMap<>();
+        artistRepository.findAll().forEach(a -> namesBySlug.put(a.id(), a.name()));
+        salaRepository.findAll().forEach(s -> namesBySlug.put(s.id(), s.name()));
 
         // Partition: salas first (prioritized), then artists; skip concerts
         List<DataQuality> salas = new ArrayList<>();
@@ -98,7 +113,7 @@ public class DataQualityUseCase implements DataQualityInputPort {
             if (callCount >= maxCallsPerImport) {
                 break;
             }
-            String query = buildQuery(row);
+            String query = buildQuery(row, namesBySlug);
             try {
                 List<TavilyResult> results = tavilySearch.search(query);
                 callCount++;
@@ -116,8 +131,9 @@ public class DataQualityUseCase implements DataQualityInputPort {
         }
     }
 
-    private String buildQuery(DataQuality row) {
-        return row.entityId() + " " + row.field();
+    private String buildQuery(DataQuality row, Map<String, String> namesBySlug) {
+        String name = namesBySlug.getOrDefault(row.entityId(), row.entityId());
+        return name + " " + row.field();
     }
 
     @Override

@@ -10,7 +10,7 @@ public record Concert(
     List<String> artistIds,
     LocalDate date,
     String time,
-    Double price,
+    String price,
     String ticketUrl,
     String sourceUrl,
     Instant updatedAt

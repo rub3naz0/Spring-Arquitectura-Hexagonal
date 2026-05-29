@@ -1,8 +1,10 @@
 package com.rubenazo.buscaConciertos.application;
 
+import com.rubenazo.buscaConciertos.application.ports.out.ArtistRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.ArtistWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.DataQualityRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.DataQualityWritePort;
+import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.SyncMetadataWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.TavilySearchPort;
@@ -51,6 +53,12 @@ class DataQualityUseCaseApproveRejectTest {
     @Mock
     private SyncMetadataWritePort syncMetadataWritePort;
 
+    @Mock
+    private ArtistRepositoryPort artistRepository;
+
+    @Mock
+    private SalaConciertoRepositoryPort salaRepository;
+
     private DataQualityUseCase useCase;
 
     @BeforeEach
@@ -58,7 +66,7 @@ class DataQualityUseCaseApproveRejectTest {
         useCase = new DataQualityUseCase(
             repository, writer, tavilySearch,
             artistWritePort, salaConciertoWritePort, syncMetadataWritePort,
-            FIXED_CLOCK, 20
+            FIXED_CLOCK, 20, artistRepository, salaRepository
         );
     }
 

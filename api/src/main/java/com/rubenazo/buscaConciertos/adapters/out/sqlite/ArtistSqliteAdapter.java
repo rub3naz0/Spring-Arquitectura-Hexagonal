@@ -24,6 +24,7 @@ public class ArtistSqliteAdapter implements ArtistRepositoryPort, ArtistWritePor
         rs.getString("genre"),
         rs.getString("image_url"),
         rs.getString("website"),
+        rs.getString("source_url"),
         rs.getString("description"),
         Instant.parse(rs.getString("updated_at"))
     );
@@ -34,13 +35,13 @@ public class ArtistSqliteAdapter implements ArtistRepositoryPort, ArtistWritePor
 
     @Override
     public List<Artist> findAll() {
-        return jdbcTemplate.query("SELECT id, name, genre, image_url, website, description, updated_at FROM artists", ROW_MAPPER);
+        return jdbcTemplate.query("SELECT id, name, genre, image_url, website, source_url, description, updated_at FROM artists", ROW_MAPPER);
     }
 
     @Override
     public List<Artist> findModifiedAfter(Instant since) {
         return jdbcTemplate.query(
-            "SELECT id, name, genre, image_url, website, description, updated_at FROM artists WHERE updated_at > ?",
+            "SELECT id, name, genre, image_url, website, source_url, description, updated_at FROM artists WHERE updated_at >= ?",
             ROW_MAPPER,
             since.toString()
         );
@@ -50,14 +51,14 @@ public class ArtistSqliteAdapter implements ArtistRepositoryPort, ArtistWritePor
     public void upsert(Artist artist) {
         jdbcTemplate.update("""
             INSERT INTO artists(id, name, genre, image_url, website, description, source_url, updated_at)
-            VALUES (?,?,?,?,?,?,NULL,?)
+            VALUES (?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET
                 name=excluded.name, genre=excluded.genre, image_url=excluded.image_url,
                 website=excluded.website, description=excluded.description,
-                source_url=NULL, updated_at=excluded.updated_at
+                source_url=excluded.source_url, updated_at=excluded.updated_at
             """,
             artist.id(), artist.name(), artist.genre(), artist.imageUrl(), artist.website(),
-            artist.description(), artist.updatedAt().toString()
+            artist.description(), artist.sourceUrl(), artist.updatedAt().toString()
         );
     }
 

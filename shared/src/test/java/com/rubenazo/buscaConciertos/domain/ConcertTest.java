@@ -15,14 +15,14 @@ class ConcertTest {
         Instant now = Instant.parse("2026-05-20T10:00:00Z");
         List<String> artistIds = List.of("a1", "a2");
         Concert concert = new Concert("c1", "sala1", artistIds, LocalDate.of(2026, 6, 15),
-                "21:00", 25.0, "http://ticket", "http://source", now);
+                "21:00", "25€", "http://ticket", "http://source", now);
 
         assertThat(concert.id()).isEqualTo("c1");
         assertThat(concert.salaConciertoId()).isEqualTo("sala1");
         assertThat(concert.artistIds()).containsExactly("a1", "a2");
         assertThat(concert.date()).isEqualTo(LocalDate.of(2026, 6, 15));
         assertThat(concert.time()).isEqualTo("21:00");
-        assertThat(concert.price()).isEqualTo(25.0);
+        assertThat(concert.price()).isEqualTo("25€");
         assertThat(concert.ticketUrl()).isEqualTo("http://ticket");
         assertThat(concert.sourceUrl()).isEqualTo("http://source");
         assertThat(concert.updatedAt()).isEqualTo(now);
@@ -42,7 +42,7 @@ class ConcertTest {
     void shouldPreserveArtistIdsList() {
         List<String> artistIds = List.of("a1", "a2", "a3");
         Concert concert = new Concert("c1", "sala1", artistIds, LocalDate.of(2026, 6, 15),
-                "21:00", 25.0, "http://ticket", "http://source", Instant.now());
+                "21:00", "25€", "http://ticket", "http://source", Instant.now());
 
         assertThat(concert.artistIds()).isSameAs(artistIds);
     }

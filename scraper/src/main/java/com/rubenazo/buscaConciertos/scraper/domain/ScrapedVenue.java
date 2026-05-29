@@ -19,6 +19,6 @@ public record ScrapedVenue(
 ) {
     public SalaConcierto toDomain(Instant updatedAt) {
         return new SalaConcierto(id, name, address, city, province,
-            lat, lng, phone, website, imageUrl, updatedAt);
+            lat, lng, phone, website, imageUrl, sourceUrl, updatedAt);
     }
 }

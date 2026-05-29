@@ -1,8 +1,10 @@
 package com.rubenazo.buscaConciertos.application;
 
+import com.rubenazo.buscaConciertos.application.ports.out.ArtistRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.ArtistWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.DataQualityRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.DataQualityWritePort;
+import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoRepositoryPort;
 import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.SyncMetadataWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.TavilySearchPort;
@@ -51,13 +53,21 @@ class DataQualityUseCaseTest {
     @Mock
     private SyncMetadataWritePort syncMetadataWritePort;
 
+    @Mock
+    private ArtistRepositoryPort artistRepository;
+
+    @Mock
+    private SalaConciertoRepositoryPort salaRepository;
+
     private DataQualityUseCase useCase;
 
     @BeforeEach
     void setUp() {
+        lenient().when(artistRepository.findAll()).thenReturn(List.of());
+        lenient().when(salaRepository.findAll()).thenReturn(List.of());
         useCase = new DataQualityUseCase(repository, writer, tavilySearch,
             artistWritePort, salaConciertoWritePort, syncMetadataWritePort,
-            FIXED_CLOCK, 20);
+            FIXED_CLOCK, 20, artistRepository, salaRepository);
     }
 
     // --- Task 7.1: skip concert, auto_found on score >= 0.7, missing on score < 0.7 ---
@@ -124,7 +134,7 @@ class DataQualityUseCaseTest {
         // 5 sala rows + 5 artist rows, cap = 3: only 3 Tavily calls
         useCase = new DataQualityUseCase(repository, writer, tavilySearch,
             artistWritePort, salaConciertoWritePort, syncMetadataWritePort,
-            FIXED_CLOCK, 3);
+            FIXED_CLOCK, 3, artistRepository, salaRepository);
 
         List<DataQuality> rows = List.of(
             new DataQuality(1L, "sala", "s1", "phone", "missing", null, null, FIXED_NOW),
@@ -147,7 +157,7 @@ class DataQualityUseCaseTest {
         // 1 sala row + 1 artist row, cap = 1: sala should be called
         useCase = new DataQualityUseCase(repository, writer, tavilySearch,
             artistWritePort, salaConciertoWritePort, syncMetadataWritePort,
-            FIXED_CLOCK, 1);
+            FIXED_CLOCK, 1, artistRepository, salaRepository);
 
         DataQuality salaRow = new DataQuality(1L, "sala", "s1", "phone", "missing", null, null, FIXED_NOW);
         DataQuality artistRow = new DataQuality(2L, "artist", "a1", "genre", "missing", null, null, FIXED_NOW);

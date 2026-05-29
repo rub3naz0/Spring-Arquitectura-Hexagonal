@@ -160,7 +160,7 @@ public class ImportUseCase implements ImportInputPort {
             }
 
             for (Concert concert : concerts) {
-                if (concert.price() == null) {
+                if (concert.price() == null || concert.price().isBlank()) {
                     issues.add(new DataQuality(null, "concert", concert.id(), "price", "missing", null, null, now));
                 }
                 if (concert.ticketUrl() == null || concert.ticketUrl().isBlank()) {

@@ -13,5 +13,6 @@ public record SalaConcierto(
     String phone,
     String website,
     String imageUrl,
+    String sourceUrl,
     Instant updatedAt
 ) {}

@@ -17,7 +17,7 @@ public record StagingConcertDataDto(
         @JsonAlias("artist_ids") List<String> artistIds,
         String date,
         String time,
-        Double price,
+        String price,
         @JsonAlias("ticket_url") String ticketUrl,
         @JsonAlias("source_url") String sourceUrl,
         @JsonAlias("updated_at") String updatedAt

@@ -40,7 +40,7 @@ class SalaConciertoSqliteAdapterWriteTest {
         var sala = new SalaConcierto(
             "s1", "Sala Apolo", "Carrer de la Nou de la Rambla, 113", "Barcelona", "Barcelona",
             41.374, 2.169, "+34 934 41 40 01", "https://sala-apolo.com",
-            "https://img.sala-apolo.com/logo.jpg", Instant.parse("2026-05-20T10:00:00Z")
+            "https://img.sala-apolo.com/logo.jpg", null, Instant.parse("2026-05-20T10:00:00Z")
         );
 
         adapter.upsert(sala);
@@ -61,7 +61,7 @@ class SalaConciertoSqliteAdapterWriteTest {
 
         var sala = new SalaConcierto(
             "s1", "New Name", null, "NewCity", "NewProvince",
-            null, null, null, null, null, Instant.parse("2026-05-20T10:00:00Z")
+            null, null, null, null, null, null, Instant.parse("2026-05-20T10:00:00Z")
         );
 
         adapter.upsert(sala);
@@ -76,7 +76,7 @@ class SalaConciertoSqliteAdapterWriteTest {
     void upsert_handlesNullOptionalFields() {
         var sala = new SalaConcierto(
             "s2", "Minimal Sala", null, "Valencia", "Valencia",
-            null, null, null, null, null, Instant.parse("2026-05-21T00:00:00Z")
+            null, null, null, null, null, null, Instant.parse("2026-05-21T00:00:00Z")
         );
 
         adapter.upsert(sala);
