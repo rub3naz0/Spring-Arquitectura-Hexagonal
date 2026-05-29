@@ -29,8 +29,8 @@ public class ImportUseCase implements ImportInputPort {
     private static final Logger log = LoggerFactory.getLogger(ImportUseCase.class);
 
     private static final List<String> ARTIST_MONITORED_FIELDS = List.of("genre", "image_url", "website", "description");
-    private static final List<String> SALA_MONITORED_FIELDS = List.of("phone", "website", "image_url", "address");
-    private static final List<String> CONCERT_MONITORED_FIELDS = List.of("price", "ticket_url", "time");
+    private static final List<String> SALA_MONITORED_FIELDS = List.of("image_url", "address");
+    private static final List<String> CONCERT_MONITORED_FIELDS = List.of("price", "time");
 
     private final StagingDataPort stagingData;
     private final SalaConciertoWritePort salaWriter;
@@ -130,12 +130,6 @@ public class ImportUseCase implements ImportInputPort {
             List<DataQuality> issues = new ArrayList<>();
 
             for (SalaConcierto sala : salas) {
-                if (sala.phone() == null || sala.phone().isBlank()) {
-                    issues.add(new DataQuality(null, "sala", sala.id(), "phone", "missing", null, null, now));
-                }
-                if (sala.website() == null || sala.website().isBlank()) {
-                    issues.add(new DataQuality(null, "sala", sala.id(), "website", "missing", null, null, now));
-                }
                 if (sala.imageUrl() == null || sala.imageUrl().isBlank()) {
                     issues.add(new DataQuality(null, "sala", sala.id(), "image_url", "missing", null, null, now));
                 }
@@ -162,9 +156,6 @@ public class ImportUseCase implements ImportInputPort {
             for (Concert concert : concerts) {
                 if (concert.price() == null || concert.price().isBlank()) {
                     issues.add(new DataQuality(null, "concert", concert.id(), "price", "missing", null, null, now));
-                }
-                if (concert.ticketUrl() == null || concert.ticketUrl().isBlank()) {
-                    issues.add(new DataQuality(null, "concert", concert.id(), "ticket_url", "missing", null, null, now));
                 }
                 if (concert.time() == null || concert.time().isBlank()) {
                     issues.add(new DataQuality(null, "concert", concert.id(), "time", "missing", null, null, now));

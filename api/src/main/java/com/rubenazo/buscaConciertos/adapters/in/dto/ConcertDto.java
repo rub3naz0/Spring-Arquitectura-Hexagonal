@@ -12,7 +12,6 @@ public record ConcertDto(
     String date,
     String time,
     String price,
-    @JsonProperty("ticket_url") String ticketUrl,
     @JsonProperty("source_url") String sourceUrl,
     @JsonProperty("updated_at") String updatedAt
 ) {
@@ -24,7 +23,6 @@ public record ConcertDto(
             concert.date().toString(),
             concert.time(),
             concert.price(),
-            concert.ticketUrl(),
             concert.sourceUrl(),
             concert.updatedAt().toString()
         );

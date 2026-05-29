@@ -124,7 +124,7 @@ public class RecurringSyncUseCase implements RecurringSyncInputPort {
             }
             matchedConcerts.add(sc);
             newConcerts.add(new Concert(sc.id(), venueId, sc.artistSlugs(),
-                sc.date(), sc.time(), null, sc.ticketUrl(), sc.sourceUrl(), now));
+                sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
         }
         log.info("Matched {} new concerts to venues ({} unmatched)",
             matchedConcerts.size(), newScrapedConcerts.size() - matchedConcerts.size());

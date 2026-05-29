@@ -18,13 +18,12 @@ public record StagingConcertDataDto(
         String date,
         String time,
         String price,
-        @JsonAlias("ticket_url") String ticketUrl,
         @JsonAlias("source_url") String sourceUrl,
         @JsonAlias("updated_at") String updatedAt
     ) {
         public Concert toDomain() {
             return new Concert(id, salaConciertoId, artistIds,
-                LocalDate.parse(date), time, price, ticketUrl, sourceUrl,
+                LocalDate.parse(date), time, price, sourceUrl,
                 Instant.parse(updatedAt));
         }
     }

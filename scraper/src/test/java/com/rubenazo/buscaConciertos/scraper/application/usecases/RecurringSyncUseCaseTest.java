@@ -1,5 +1,6 @@
 package com.rubenazo.buscaConciertos.scraper.application.usecases;
 
+import com.rubenazo.buscaConciertos.domain.Concert;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.DiscrepancyReporterPort;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.ExistingDataReaderPort;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.RunMetadata;
@@ -46,7 +47,7 @@ class RecurringSyncUseCaseTest {
     private ScrapedConcert concertAtKnownVenue(String id) {
         // venueHref: /{province}/locales/{slug} — SlugUtils.venueId("barcelona","sala-1") = "barcelona-sala-1"
         return new ScrapedConcert(id, null, List.of("artist-1"),
-            LocalDate.of(2026, 7, 1), "21:00", "25", null, "http://src",
+            LocalDate.of(2026, 7, 1), "21:00", "25", "http://src",
             "sala-1", "barcelona",
             "Artist", null, null, "/barcelona/locales/sala-1");
     }
@@ -54,14 +55,14 @@ class RecurringSyncUseCaseTest {
     /** Concert at a brand-new venue. */
     private ScrapedConcert concertAtNewVenue(String id, String venueSlug, String province) {
         return new ScrapedConcert(id, null, List.of("artist-new"),
-            LocalDate.of(2026, 8, 1), "20:00", null, null, "http://src",
+            LocalDate.of(2026, 8, 1), "20:00", null, "http://src",
             venueSlug, province,
             "Artist New", null, null, "/" + province + "/locales/" + venueSlug);
     }
 
     private ScrapedVenue venue(String id) {
         return new ScrapedVenue(id, "Venue Name", null, "City", "Province",
-            null, null, null, null, null, "http://url");
+            null, null, null, null, "http://url");
     }
 
     @Test
@@ -153,5 +154,41 @@ class RecurringSyncUseCaseTest {
         useCase.execute();
 
         verify(discrepancyReporterPort).writeReport(anyList(), any(RunMetadata.class));
+    }
+
+    @Test
+    void execute_passesPriceThroughFromScrapedConcert() {
+        // [RED → GREEN] Given a new scraped concert with price "15€",
+        // the resulting Concert.price() MUST equal "15€" (not null).
+        String venueId = "madrid-remo";
+        ScrapedConcert scraped = new ScrapedConcert(
+            "c-new", null, List.of("artist-new"),
+            LocalDate.of(2026, 8, 1), "21:00", "15€",
+            "http://src", "remo", "madrid",
+            "Artist New", null, null, "/madrid/locales/remo"
+        );
+        ScrapedVenue venue = new ScrapedVenue(
+            venueId, "Sala Remo", null, "Madrid", "Madrid",
+            null, null, null, null, "https://conciertos.club/madrid/locales/remo"
+        );
+
+        when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
+        when(concertScraperUseCase.scrape(any(), any(), anyList()))
+            .thenReturn(List.of(scraped));
+        when(venueScraperUseCase.scrapeByUrls(anyList(), anyList()))
+            .thenReturn(List.of(venue));
+        when(artistEnrichmentUseCase.enrich(anyList(), any(), anyList())).thenReturn(List.of());
+
+        useCase.execute();
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Concert>> concertCaptor = ArgumentCaptor.forClass(List.class);
+        verify(stagingWriterPort).writeConcerts(concertCaptor.capture(), anyList());
+
+        List<Concert> written = concertCaptor.getValue();
+        assertThat(written).hasSize(1);
+        assertThat(written.get(0).price()).isEqualTo("15€");
     }
 }

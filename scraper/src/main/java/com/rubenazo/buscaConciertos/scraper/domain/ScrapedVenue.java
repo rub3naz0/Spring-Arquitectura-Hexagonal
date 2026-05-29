@@ -12,13 +12,12 @@ public record ScrapedVenue(
     String province,
     Double lat,
     Double lng,
-    String phone,
-    String website,
     String imageUrl,
+    String description,
     String sourceUrl
 ) {
     public SalaConcierto toDomain(Instant updatedAt) {
         return new SalaConcierto(id, name, address, city, province,
-            lat, lng, phone, website, imageUrl, sourceUrl, updatedAt);
+            lat, lng, imageUrl, description, sourceUrl, updatedAt);
     }
 }

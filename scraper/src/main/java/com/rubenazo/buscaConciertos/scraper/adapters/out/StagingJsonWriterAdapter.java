@@ -70,9 +70,9 @@ public class StagingJsonWriterAdapter implements StagingWriterPort {
             Map.entry("province", s.province()),
             Map.entry("lat", s.lat() != null ? s.lat() : ""),
             Map.entry("lng", s.lng() != null ? s.lng() : ""),
-            Map.entry("phone", s.phone() != null ? s.phone() : ""),
-            Map.entry("website", s.website() != null ? s.website() : ""),
             Map.entry("imageUrl", s.imageUrl() != null ? s.imageUrl() : ""),
+            Map.entry("description", s.description() != null ? s.description() : ""),
+            Map.entry("sourceUrl", s.sourceUrl() != null ? s.sourceUrl() : ""),
             Map.entry("updatedAt", s.updatedAt().toString())
         );
     }
@@ -97,8 +97,7 @@ public class StagingJsonWriterAdapter implements StagingWriterPort {
             Map.entry("date", c.date().toString()),
             Map.entry("time", c.time() != null ? c.time() : ""),
             Map.entry("price", c.price() != null ? c.price() : ""),
-            Map.entry("ticketUrl", c.ticketUrl() != null ? c.ticketUrl() : ""),
-            Map.entry("sourceUrl", c.sourceUrl()),
+            Map.entry("sourceUrl", c.sourceUrl() != null ? c.sourceUrl() : ""),
             Map.entry("updatedAt", c.updatedAt().toString())
         );
     }

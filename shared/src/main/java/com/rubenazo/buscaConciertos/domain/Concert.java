@@ -11,7 +11,6 @@ public record Concert(
     LocalDate date,
     String time,
     String price,
-    String ticketUrl,
     String sourceUrl,
     Instant updatedAt
 ) {}

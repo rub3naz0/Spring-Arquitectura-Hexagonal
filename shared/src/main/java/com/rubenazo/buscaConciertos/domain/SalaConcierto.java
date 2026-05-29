@@ -10,9 +10,8 @@ public record SalaConcierto(
     String province,
     Double lat,
     Double lng,
-    String phone,
-    String website,
     String imageUrl,
+    String description,
     String sourceUrl,
     Instant updatedAt
 ) {}

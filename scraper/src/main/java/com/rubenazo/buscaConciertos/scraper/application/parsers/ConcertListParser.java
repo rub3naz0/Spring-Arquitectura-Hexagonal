@@ -159,14 +159,6 @@ public class ConcertListParser {
                 if (!precioText.isBlank()) price = precioText;
             }
 
-            // Ticket URL
-            String ticketUrl = null;
-            Element ticketEl = item.selectFirst("a.comprarentradas");
-            if (ticketEl != null) {
-                String tu = ticketEl.attr("href");
-                if (!tu.isBlank()) ticketUrl = tu;
-            }
-
             // Source URL (relative)
             String sourceUrl = href.isBlank() ? null : href;
 
@@ -175,7 +167,7 @@ public class ConcertListParser {
             List<String> artistSlugs = artistSlug.isBlank() ? List.of() : List.of(artistSlug);
 
             concerts.add(new ScrapedConcert(
-                id, null, artistSlugs, date, time, price, ticketUrl, sourceUrl,
+                id, null, artistSlugs, date, time, price, sourceUrl,
                 venueName, venueProvince, artistName, genre, imageUrl, venueHref
             ));
         }

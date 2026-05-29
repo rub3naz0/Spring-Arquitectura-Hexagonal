@@ -271,7 +271,7 @@ class ImportUseCaseTest {
     void importStagingData_usesSnakeCaseForImageUrlField_salas() {
         var salaMissingImage = new com.rubenazo.buscaConciertos.domain.SalaConcierto(
             "s1", "Sala Apolo", "Calle X", "Barcelona", "Barcelona",
-            41.0, 2.0, "+34 933", "http://web.com", null, null, FIXED_NOW
+            41.0, 2.0, null, null, null, FIXED_NOW
         );
 
         when(stagingData.hasData()).thenReturn(true);
@@ -290,13 +290,13 @@ class ImportUseCaseTest {
             .anyMatch(dq -> dq.entityId().equals("s1") && dq.field().equals("image_url"));
     }
 
-    // CRIT-2: concert fields must be detected (price, ticket_url, time)
+    // CRIT-2: concert fields must be detected (price, time)
 
     @Test
     void importStagingData_detectsMissingConcertFields() {
         Concert concertMissingAll = new Concert(
             "c1", "sala1", List.of("a1"), java.time.LocalDate.of(2026, 8, 1),
-            null, null, null, "http://source", FIXED_NOW
+            null, null, "http://source", FIXED_NOW
         );
 
         when(stagingData.hasData()).thenReturn(true);
@@ -312,16 +312,16 @@ class ImportUseCaseTest {
 
         List<DataQuality> issues = captor.getValue();
         assertThat(issues).anyMatch(dq -> dq.entityId().equals("c1") && dq.entityType().equals("concert") && dq.field().equals("price") && dq.status().equals("missing"));
-        assertThat(issues).anyMatch(dq -> dq.entityId().equals("c1") && dq.entityType().equals("concert") && dq.field().equals("ticket_url") && dq.status().equals("missing"));
         assertThat(issues).anyMatch(dq -> dq.entityId().equals("c1") && dq.entityType().equals("concert") && dq.field().equals("time") && dq.status().equals("missing"));
-        assertThat(result.qualityIssuesFound()).isGreaterThanOrEqualTo(3);
+        assertThat(issues).noneMatch(dq -> dq.entityId().equals("c1") && dq.field().equals("ticket_url"));
+        assertThat(result.qualityIssuesFound()).isGreaterThanOrEqualTo(2);
     }
 
     @Test
     void importStagingData_doesNotDetectConcertFieldsWhenPresent() {
         Concert fullConcert = new Concert(
             "c1", "sala1", List.of("a1"), java.time.LocalDate.of(2026, 8, 1),
-            "21:00", "20€", "http://tickets.com", "http://source", FIXED_NOW
+            "21:00", "20€", "http://source", FIXED_NOW
         );
 
         when(stagingData.hasData()).thenReturn(true);

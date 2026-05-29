@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS salas_concierto (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
     city TEXT NOT NULL, province TEXT NOT NULL,
-    lat REAL, lng REAL, phone TEXT, website TEXT, image_url TEXT,
+    lat REAL, lng REAL, description TEXT, image_url TEXT,
     source_url TEXT, updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_salas_city ON salas_concierto(city);
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS artists (
 
 CREATE TABLE IF NOT EXISTS concerts (
     id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
-    date TEXT NOT NULL, time TEXT, price TEXT, ticket_url TEXT,
+    date TEXT NOT NULL, time TEXT, price TEXT,
     source_url TEXT NOT NULL, updated_at TEXT NOT NULL,
     deleted INTEGER NOT NULL DEFAULT 0
 );

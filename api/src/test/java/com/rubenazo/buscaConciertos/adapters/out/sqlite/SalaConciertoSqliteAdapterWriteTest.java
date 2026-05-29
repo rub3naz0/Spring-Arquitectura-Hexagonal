@@ -27,7 +27,7 @@ class SalaConciertoSqliteAdapterWriteTest {
             CREATE TABLE IF NOT EXISTS salas_concierto (
                 id TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
                 city TEXT NOT NULL, province TEXT NOT NULL,
-                lat REAL, lng REAL, phone TEXT, website TEXT, image_url TEXT,
+                lat REAL, lng REAL, description TEXT, image_url TEXT,
                 source_url TEXT, updated_at TEXT NOT NULL
             )
             """);
@@ -39,8 +39,10 @@ class SalaConciertoSqliteAdapterWriteTest {
     void upsert_insertsNewSala() {
         var sala = new SalaConcierto(
             "s1", "Sala Apolo", "Carrer de la Nou de la Rambla, 113", "Barcelona", "Barcelona",
-            41.374, 2.169, "+34 934 41 40 01", "https://sala-apolo.com",
-            "https://img.sala-apolo.com/logo.jpg", null, Instant.parse("2026-05-20T10:00:00Z")
+            41.374, 2.169,
+            "https://img.sala-apolo.com/logo.jpg",
+            "Historic concert venue",
+            null, Instant.parse("2026-05-20T10:00:00Z")
         );
 
         adapter.upsert(sala);
@@ -61,7 +63,7 @@ class SalaConciertoSqliteAdapterWriteTest {
 
         var sala = new SalaConcierto(
             "s1", "New Name", null, "NewCity", "NewProvince",
-            null, null, null, null, null, null, Instant.parse("2026-05-20T10:00:00Z")
+            null, null, null, null, null, Instant.parse("2026-05-20T10:00:00Z")
         );
 
         adapter.upsert(sala);
@@ -76,7 +78,7 @@ class SalaConciertoSqliteAdapterWriteTest {
     void upsert_handlesNullOptionalFields() {
         var sala = new SalaConcierto(
             "s2", "Minimal Sala", null, "Valencia", "Valencia",
-            null, null, null, null, null, null, Instant.parse("2026-05-21T00:00:00Z")
+            null, null, null, null, null, Instant.parse("2026-05-21T00:00:00Z")
         );
 
         adapter.upsert(sala);
@@ -85,38 +87,67 @@ class SalaConciertoSqliteAdapterWriteTest {
         assertThat(rows).hasSize(1);
         assertThat(rows.get(0).get("lat")).isNull();
         assertThat(rows.get(0).get("lng")).isNull();
-        assertThat(rows.get(0).get("phone")).isNull();
-        assertThat(rows.get(0).get("website")).isNull();
+        assertThat(rows.get(0).get("description")).isNull();
         assertThat(rows.get(0).get("image_url")).isNull();
     }
 
     @Test
-    void updateField_updatesPhoneField() {
+    void upsert_storesDescriptionCorrectly() {
+        var sala = new SalaConcierto(
+            "s1", "Sala Apolo", null, "Barcelona", "Barcelona",
+            null, null, "https://img.jpg", "A legendary music venue", null,
+            Instant.parse("2026-05-20T10:00:00Z")
+        );
+
+        adapter.upsert(sala);
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT description FROM salas_concierto WHERE id = 's1'");
+        assertThat(rows.get(0)).containsEntry("description", "A legendary music venue");
+    }
+
+    @Test
+    void updateField_updatesDescriptionField() {
         jdbcTemplate.update(
             "INSERT INTO salas_concierto(id, name, city, province, updated_at) VALUES (?,?,?,?,?)",
             "s1", "Sala Apolo", "Barcelona", "Barcelona", "2026-01-01T00:00:00Z"
         );
 
-        adapter.updateField("s1", "phone", "+34 934 41 40 01", Instant.parse("2026-05-28T10:00:00Z"));
+        adapter.updateField("s1", "description", "Updated description", Instant.parse("2026-05-28T10:00:00Z"));
 
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT * FROM salas_concierto WHERE id = 's1'");
         assertThat(rows).hasSize(1);
-        assertThat(rows.get(0)).containsEntry("phone", "+34 934 41 40 01");
+        assertThat(rows.get(0)).containsEntry("description", "Updated description");
         assertThat(rows.get(0)).containsEntry("updated_at", "2026-05-28T10:00:00Z");
     }
 
     @Test
-    void updateField_updatesWebsiteField() {
+    void updateField_updatesImageUrlField() {
         jdbcTemplate.update(
             "INSERT INTO salas_concierto(id, name, city, province, updated_at) VALUES (?,?,?,?,?)",
             "s1", "Sala Apolo", "Barcelona", "Barcelona", "2026-01-01T00:00:00Z"
         );
 
-        adapter.updateField("s1", "website", "https://sala-apolo.com", Instant.parse("2026-05-28T10:00:00Z"));
+        adapter.updateField("s1", "image_url", "https://img.new.jpg", Instant.parse("2026-05-28T10:00:00Z"));
 
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT * FROM salas_concierto WHERE id = 's1'");
         assertThat(rows).hasSize(1);
-        assertThat(rows.get(0)).containsEntry("website", "https://sala-apolo.com");
+        assertThat(rows.get(0)).containsEntry("image_url", "https://img.new.jpg");
+    }
+
+    @Test
+    void updateField_rejectsPhoneAsRemovedField() {
+        // phone is no longer in ALLOWED_FIELDS — must be rejected
+        assertThatThrownBy(() ->
+            adapter.updateField("s1", "phone", "+34 933", Instant.now())
+        ).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void updateField_rejectsWebsiteAsRemovedField() {
+        // website is no longer in ALLOWED_FIELDS — must be rejected
+        assertThatThrownBy(() ->
+            adapter.updateField("s1", "website", "https://sala.com", Instant.now())
+        ).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -32,7 +32,6 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
             LocalDate.parse(rs.getString("date")),
             rs.getString("time"),
             rs.getString("price"),
-            rs.getString("ticket_url"),
             rs.getString("source_url"),
             Instant.parse(rs.getString("updated_at"))
         );
@@ -48,7 +47,7 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
         String today = LocalDate.now(clock).toString();
         return jdbcTemplate.query(
             """
-            SELECT c.id, c.sala_concierto_id, c.date, c.time, c.price, c.ticket_url, c.source_url, c.updated_at,
+            SELECT c.id, c.sala_concierto_id, c.date, c.time, c.price, c.source_url, c.updated_at,
                    GROUP_CONCAT(ca.artist_id) as artist_ids
             FROM concerts c
             LEFT JOIN (SELECT * FROM concert_artists ORDER BY position) ca ON c.id = ca.concert_id
@@ -66,7 +65,7 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
         String today = LocalDate.now(clock).toString();
         return jdbcTemplate.query(
             """
-            SELECT c.id, c.sala_concierto_id, c.date, c.time, c.price, c.ticket_url, c.source_url, c.updated_at,
+            SELECT c.id, c.sala_concierto_id, c.date, c.time, c.price, c.source_url, c.updated_at,
                    GROUP_CONCAT(ca.artist_id) as artist_ids
             FROM concerts c
             LEFT JOIN (SELECT * FROM concert_artists ORDER BY position) ca ON c.id = ca.concert_id
@@ -95,15 +94,15 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
     @Override
     public void upsert(Concert concert) {
         jdbcTemplate.update("""
-            INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted)
-            VALUES (?,?,?,?,?,?,?,?,0)
+            INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted)
+            VALUES (?,?,?,?,?,?,?,0)
             ON CONFLICT(id) DO UPDATE SET
                 sala_concierto_id=excluded.sala_concierto_id, date=excluded.date, time=excluded.time,
-                price=excluded.price, ticket_url=excluded.ticket_url, source_url=excluded.source_url,
+                price=excluded.price, source_url=excluded.source_url,
                 updated_at=excluded.updated_at, deleted=0
             """,
             concert.id(), concert.salaConciertoId(), concert.date().toString(),
-            concert.time(), concert.price(), concert.ticketUrl(), concert.sourceUrl(),
+            concert.time(), concert.price(), concert.sourceUrl(),
             concert.updatedAt().toString()
         );
         jdbcTemplate.update("DELETE FROM concert_artists WHERE concert_id = ?", concert.id());

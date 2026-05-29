@@ -1,5 +1,6 @@
 package com.rubenazo.buscaConciertos.scraper.application.parsers;
 
+import com.rubenazo.buscaConciertos.scraper.domain.ArtistDetail;
 import com.rubenazo.buscaConciertos.scraper.domain.Discrepancy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,5 +52,39 @@ class ArtistDetailParserTest {
 
         assertThat(result).isEmpty();
         assertThat(discrepancies).isEmpty();
+    }
+
+    // 4.2 [RED] parse() extracts img[itemprop="image"] src as imageUrl
+    @Test
+    void parse_htmlWithItempropImage_extractsImageUrl() {
+        String html = """
+            <html><body>
+            <h3>Russian Red</h3>
+            <img itemprop="image" src="/doc/a/2023/a_russianred.jpg" />
+            <!-- itemprop="description" -->
+            </body></html>
+            """;
+        List<Discrepancy> discrepancies = new ArrayList<>();
+
+        ArtistDetail result = parser.parse(html, discrepancies);
+
+        assertThat(result.imageUrl()).isEqualTo("https://conciertos.club/doc/a/2023/a_russianred.jpg");
+    }
+
+    // 4.3 [RED] absent itemprop image → imageUrl is null
+    @Test
+    void parse_htmlWithoutItempropImage_imageUrlIsNull() {
+        String html = """
+            <html><body>
+            <h3>Some Artist</h3>
+            <p>A description paragraph.</p>
+            <!-- itemprop="description" -->
+            </body></html>
+            """;
+        List<Discrepancy> discrepancies = new ArrayList<>();
+
+        ArtistDetail result = parser.parse(html, discrepancies);
+
+        assertThat(result.imageUrl()).isNull();
     }
 }

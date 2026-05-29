@@ -37,6 +37,16 @@ class ArtistEnrichmentUseCaseTest {
         </body></html>
         """;
 
+    // HTML that includes an img[itemprop="image"] — simulates a real detail page
+    private static final String CONCERT_DETAIL_WITH_IMAGE_HTML = """
+        <html><body>
+        <h3>Russian Red</h3>
+        <img itemprop="image" src="/doc/a/2023/a_russianred.jpg" />
+        <p>Una gran artista.</p>
+        <!-- itemprop="description" -->
+        </body></html>
+        """;
+
     @BeforeEach
     void setUp() {
         useCase = new ArtistEnrichmentUseCase(
@@ -49,7 +59,7 @@ class ArtistEnrichmentUseCaseTest {
     private ScrapedConcert concert(String artistName, String sourceUrl) {
         return new ScrapedConcert(
             "c1", null, List.of(), LocalDate.of(2026, 7, 1), "21:00",
-            "25€", null, sourceUrl, "Sala", "Barcelona",
+            "25€", sourceUrl, "Sala", "Barcelona",
             artistName, "Rock", "/img/artist.jpg", null
         );
     }
@@ -114,6 +124,9 @@ class ArtistEnrichmentUseCaseTest {
         verify(htmlFetchPort, times(3)).fetch(anyString());
     }
 
+    // This existing test will FAIL after task 6.4 changes imageUrl to come from detail page.
+    // The detail HTML (CONCERT_DETAIL_HTML) has no img[itemprop="image"], so imageUrl falls
+    // back to concert.imageUrl(). This test stays valid.
     @Test
     void enrich_buildsScrapedArtistFromConcertData() throws HtmlFetchException {
         when(htmlFetchPort.fetch(anyString())).thenReturn(CONCERT_DETAIL_HTML);
@@ -128,7 +141,25 @@ class ArtistEnrichmentUseCaseTest {
         assertThat(artist.id()).isEqualTo("vetusta-morla");
         assertThat(artist.name()).isEqualTo("Vetusta Morla");
         assertThat(artist.genre()).isEqualTo("Rock");
+        // No img[itemprop="image"] in detail HTML → falls back to concert.imageUrl()
         assertThat(artist.imageUrl()).isEqualTo("/img/artist.jpg");
         assertThat(artist.description()).contains("Una gran banda.");
+    }
+
+    // 6.3 [RED] enrich uses ArtistDetail.imageUrl() from detail page, NOT concert.imageUrl()
+    @Test
+    void enrich_usesDetailPageImageUrl_notConcertListThumbnail() throws HtmlFetchException {
+        when(htmlFetchPort.fetch(anyString())).thenReturn(CONCERT_DETAIL_WITH_IMAGE_HTML);
+
+        List<ScrapedConcert> concerts = List.of(
+            concert("Russian Red", "https://conciertos.club/madrid/conciertos/1-russian-red/123")
+        );
+        List<ScrapedArtist> artists = useCase.enrich(concerts, Set.of(), new ArrayList<>());
+
+        assertThat(artists).hasSize(1);
+        ScrapedArtist artist = artists.get(0);
+        // Must use the detail page image, NOT the concert listing thumbnail /img/artist.jpg
+        assertThat(artist.imageUrl()).isEqualTo("/doc/a/2023/a_russianred.jpg");
+        assertThat(artist.imageUrl()).doesNotContain("/img/artist.jpg");
     }
 }

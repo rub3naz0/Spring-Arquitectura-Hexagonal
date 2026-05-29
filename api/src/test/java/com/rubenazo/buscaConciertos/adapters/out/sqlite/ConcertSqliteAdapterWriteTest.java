@@ -32,7 +32,7 @@ class ConcertSqliteAdapterWriteTest {
             CREATE TABLE IF NOT EXISTS salas_concierto (
                 id TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
                 city TEXT NOT NULL, province TEXT NOT NULL,
-                lat REAL, lng REAL, phone TEXT, website TEXT, image_url TEXT,
+                lat REAL, lng REAL, description TEXT, image_url TEXT,
                 source_url TEXT, updated_at TEXT NOT NULL
             )
             """);
@@ -45,7 +45,7 @@ class ConcertSqliteAdapterWriteTest {
         jdbcTemplate.execute("""
             CREATE TABLE IF NOT EXISTS concerts (
                 id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
-                date TEXT NOT NULL, time TEXT, price TEXT, ticket_url TEXT,
+                date TEXT NOT NULL, time TEXT, price TEXT,
                 source_url TEXT NOT NULL, updated_at TEXT NOT NULL,
                 deleted INTEGER NOT NULL DEFAULT 0
             )
@@ -80,7 +80,7 @@ class ConcertSqliteAdapterWriteTest {
         return new Concert(
             id, "sala1", artistIds,
             LocalDate.parse("2026-07-15"), "21:00", "25€",
-            "https://tickets.test/" + id, "https://source.test/" + id,
+            "https://source.test/" + id,
             Instant.parse("2026-05-20T10:00:00Z")
         );
     }
@@ -97,19 +97,21 @@ class ConcertSqliteAdapterWriteTest {
         assertThat(rows.get(0)).containsEntry("sala_concierto_id", "sala1");
         assertThat(rows.get(0)).containsEntry("date", "2026-07-15");
         assertThat(((Number) rows.get(0).get("deleted")).intValue()).isEqualTo(0);
+        // ticket_url must not exist
+        assertThat(rows.get(0)).doesNotContainKey("ticket_url");
     }
 
     @Test
     void upsert_updatesExistingConcert() {
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            "c1", "sala1", "2026-07-10", "20:00", "15€", "https://old.ticket", "https://old.source", "2026-01-01T00:00:00Z", 0
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            "c1", "sala1", "2026-07-10", "20:00", "15€", "https://old.source", "2026-01-01T00:00:00Z", 0
         );
 
         Concert updated = new Concert(
             "c1", "sala1", List.of(),
             LocalDate.parse("2026-07-15"), "21:00", "30€",
-            "https://new.ticket", "https://new.source",
+            "https://new.source",
             Instant.parse("2026-05-20T10:00:00Z")
         );
 
@@ -118,7 +120,7 @@ class ConcertSqliteAdapterWriteTest {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT * FROM concerts WHERE id = 'c1'");
         assertThat(rows).hasSize(1);
         assertThat(rows.get(0)).containsEntry("date", "2026-07-15");
-        assertThat(rows.get(0)).containsEntry("ticket_url", "https://new.ticket");
+        assertThat(rows.get(0)).containsEntry("source_url", "https://new.source");
         assertThat(rows.get(0).get("price")).isEqualTo("30€");
     }
 
@@ -158,8 +160,8 @@ class ConcertSqliteAdapterWriteTest {
     @Test
     void upsert_resetsDeletedFlagToZero() {
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            "c1", "sala1", "2026-07-15", "21:00", "25€", "https://ticket", "https://source", "2026-01-01T00:00:00Z", 1
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            "c1", "sala1", "2026-07-15", "21:00", "25€", "https://source", "2026-01-01T00:00:00Z", 1
         );
 
         Concert concert = buildConcert("c1", List.of());
@@ -172,8 +174,8 @@ class ConcertSqliteAdapterWriteTest {
     @Test
     void markDeleted_setsDeletedFlag_returnsOne() {
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            "c1", "sala1", "2026-07-15", "21:00", "25€", "https://ticket", "https://source", "2026-05-01T00:00:00Z", 0
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            "c1", "sala1", "2026-07-15", "21:00", "25€", "https://source", "2026-05-01T00:00:00Z", 0
         );
 
         int affected = adapter.markDeleted("c1");
@@ -193,7 +195,7 @@ class ConcertSqliteAdapterWriteTest {
         assertThat(affected).isEqualTo(0);
     }
 
-    // deleteBeforeDate integration tests (TDD RED → GREEN)
+    // deleteBeforeDate integration tests
 
     @Test
     void deleteBeforeDate_deletesPastConcertsAcrossThreeTables() {
@@ -201,8 +203,8 @@ class ConcertSqliteAdapterWriteTest {
         String yesterday = "2026-05-31";
 
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            "past-c1", "sala1", yesterday, "21:00", "20€", "https://t", "https://s", "2026-05-01T00:00:00Z", 0
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            "past-c1", "sala1", yesterday, "21:00", "20€", "https://s", "2026-05-01T00:00:00Z", 0
         );
         jdbcTemplate.update(
             "INSERT INTO concert_artists(concert_id, artist_id, position) VALUES (?,?,?)",
@@ -211,7 +213,6 @@ class ConcertSqliteAdapterWriteTest {
         jdbcTemplate.update(
             "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
             "concert", "past-c1", "price", "missing", "2026-05-01T00:00:00Z"
-
         );
 
         int deleted = adapter.deleteBeforeDate(today);
@@ -227,12 +228,12 @@ class ConcertSqliteAdapterWriteTest {
         LocalDate today = LocalDate.parse("2026-06-01"); // matches FIXED_CLOCK
 
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            "past-c1", "sala1", "2026-05-31", "21:00", "20€", "https://t", "https://s", "2026-05-01T00:00:00Z", 0
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            "past-c1", "sala1", "2026-05-31", "21:00", "20€", "https://s", "2026-05-01T00:00:00Z", 0
         );
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            "future-c1", "sala1", "2026-06-15", "21:00", "20€", "https://t", "https://s", "2026-05-01T00:00:00Z", 0
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            "future-c1", "sala1", "2026-06-15", "21:00", "20€", "https://s", "2026-05-01T00:00:00Z", 0
         );
 
         adapter.deleteBeforeDate(today);

@@ -28,14 +28,14 @@ class ConcertSqliteAdapterTest {
             CREATE TABLE IF NOT EXISTS salas_concierto (
                 id TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
                 city TEXT NOT NULL, province TEXT NOT NULL,
-                lat REAL, lng REAL, phone TEXT, website TEXT, image_url TEXT,
+                lat REAL, lng REAL, description TEXT, image_url TEXT,
                 source_url TEXT, updated_at TEXT NOT NULL
             )
             """);
         jdbcTemplate.execute("""
             CREATE TABLE IF NOT EXISTS concerts (
                 id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
-                date TEXT NOT NULL, time TEXT, price TEXT, ticket_url TEXT,
+                date TEXT NOT NULL, time TEXT, price TEXT,
                 source_url TEXT NOT NULL, updated_at TEXT NOT NULL,
                 deleted INTEGER NOT NULL DEFAULT 0
             )
@@ -62,8 +62,8 @@ class ConcertSqliteAdapterTest {
 
     private void insertConcert(String id, String date, String updatedAt, int deleted) {
         jdbcTemplate.update(
-            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, ticket_url, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?,?)",
-            id, "sala1", date, "21:00", "25€", "http://ticket", "http://source", updatedAt, deleted
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            id, "sala1", date, "21:00", "25€", "http://source", updatedAt, deleted
         );
     }
 

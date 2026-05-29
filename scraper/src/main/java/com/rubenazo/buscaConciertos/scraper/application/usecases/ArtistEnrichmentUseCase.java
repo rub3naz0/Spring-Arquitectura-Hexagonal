@@ -3,6 +3,7 @@ package com.rubenazo.buscaConciertos.scraper.application.usecases;
 import com.rubenazo.buscaConciertos.scraper.application.SlugUtils;
 import com.rubenazo.buscaConciertos.scraper.application.parsers.ArtistDetailParser;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.HtmlFetchException;
+import com.rubenazo.buscaConciertos.scraper.domain.ArtistDetail;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.HtmlFetchPort;
 import com.rubenazo.buscaConciertos.scraper.domain.Discrepancy;
 import com.rubenazo.buscaConciertos.scraper.domain.DiscrepancyType;
@@ -71,9 +72,14 @@ public class ArtistEnrichmentUseCase {
 
             String url = sourceUrl.startsWith("http") ? sourceUrl : baseUrl + sourceUrl;
             String description = null;
+            String imageUrl = concert.imageUrl();
             try {
                 String html = htmlFetchPort.fetch(url);
-                description = artistDetailParser.parseDescription(html, discrepancies).orElse(null);
+                ArtistDetail detail = artistDetailParser.parse(html, discrepancies);
+                description = detail.description();
+                if (detail.imageUrl() != null) {
+                    imageUrl = detail.imageUrl();
+                }
             } catch (HtmlFetchException e) {
                 discrepancies.add(new Discrepancy(
                     DiscrepancyType.ARTIST_NOT_FOUND, Severity.WARNING,
@@ -84,7 +90,7 @@ public class ArtistEnrichmentUseCase {
             }
 
             artists.add(new ScrapedArtist(
-                artistSlug, artistName, concert.genre(), concert.imageUrl(),
+                artistSlug, artistName, concert.genre(), imageUrl,
                 null, url, description
             ));
         }

@@ -116,15 +116,15 @@ class DataQualityIntegrationTest {
 
     @Test
     void approveSalaSuggestion_writesFieldAndBumpsSalasSyncMeta() throws Exception {
-        // Insert a real sala with null phone
+        // Insert a real sala with null image_url
         SalaConcierto sala = new SalaConcierto("s1", "Sala Apolo", "C/ Nou de la Rambla, 113",
                 "Barcelona", "Barcelona", 41.374, 2.168,
-                null, null, null, null, BASE_TIME);
+                null, null, null, BASE_TIME);
         salaConciertoWritePort.upsert(sala);
 
-        // Insert data_quality row
-        DataQuality dq = new DataQuality(null, "sala", "s1", "phone", "auto_found",
-                "+34 93 441 4001", "https://tavily.com", BASE_TIME);
+        // Insert data_quality row for image_url (phone/website removed from domain)
+        DataQuality dq = new DataQuality(null, "sala", "s1", "image_url", "auto_found",
+                "https://img.sala-apolo.com/logo.jpg", "https://tavily.com", BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq));
 
         List<DataQuality> issues = dataQualityRepositoryPort.findByStatus("auto_found");
@@ -135,10 +135,10 @@ class DataQualityIntegrationTest {
         mockMvc.perform(post("/api/admin/quality/" + issueId + "/approve"))
             .andExpect(status().isOk());
 
-        // Sala phone was written back
-        String phone = jdbcTemplate.queryForObject(
-            "SELECT phone FROM salas_concierto WHERE id = 's1'", String.class);
-        assertThat(phone).isEqualTo("+34 93 441 4001");
+        // Sala image_url was written back
+        String imageUrl = jdbcTemplate.queryForObject(
+            "SELECT image_url FROM salas_concierto WHERE id = 's1'", String.class);
+        assertThat(imageUrl).isEqualTo("https://img.sala-apolo.com/logo.jpg");
 
         // sync_meta bumped
         Instant syncAfter = syncMetadataPort.getLastModified("salas-concierto");

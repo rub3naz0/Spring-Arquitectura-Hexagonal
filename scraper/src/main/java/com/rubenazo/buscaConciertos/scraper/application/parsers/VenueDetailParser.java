@@ -24,6 +24,8 @@ public class VenueDetailParser {
 
     private static final String BASE_URL = "https://conciertos.club";
     private static final Pattern Q_PARAM = Pattern.compile("[?&]q=([^&]+)");
+    private static final Pattern LAT_PATTERN = Pattern.compile("lat:\\s*'?(-?\\d+\\.\\d+)'?");
+    private static final Pattern LNG_PATTERN = Pattern.compile("lng:\\s*'?(-?\\d+\\.\\d+)'?");
 
     public Optional<ScrapedVenue> parse(String html, String provinceSlug, String venueSlug,
                                         String sourceUrl, List<Discrepancy> discrepancies) {
@@ -75,7 +77,17 @@ public class VenueDetailParser {
             address = extractAddressText(addressParagraph);
         }
 
-        // Lat/lng: Google Maps iframe in div.map
+        // Description: div.texto text content
+        String description = null;
+        Element textoEl = doc.selectFirst("div.texto");
+        if (textoEl != null) {
+            String text = textoEl.text().strip();
+            if (!text.isBlank()) {
+                description = text;
+            }
+        }
+
+        // Lat/lng: Google Maps iframe primary; Stay22 script fallback
         Double lat = null;
         Double lng = null;
         Element mapDiv = doc.selectFirst("div.map");
@@ -90,15 +102,21 @@ public class VenueDetailParser {
                 }
             }
         }
+        if (lat == null) {
+            double[] stay22Coords = parseStay22LatLng(doc);
+            if (stay22Coords != null) {
+                lat = stay22Coords[0];
+                lng = stay22Coords[1];
+            }
+        }
 
         String id = SlugUtils.venueId(
             province != null ? province : provinceSlug,
             name
         );
 
-        // phone and website are not available from the real HTML — pass null
         return Optional.of(new ScrapedVenue(id, name, address, city, province,
-            lat, lng, null, null, imageUrl, sourceUrl));
+            lat, lng, imageUrl, description, sourceUrl));
     }
 
     /**
@@ -186,5 +204,29 @@ public class VenueDetailParser {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /**
+     * Attempts to extract lat/lng from Stay22 widget script blocks.
+     * Searches {@code <script>} elements for {@code lat: <value>} and {@code lng: <value>}.
+     * Returns null if no match is found in any script block.
+     */
+    private double[] parseStay22LatLng(Document doc) {
+        Elements scripts = doc.select("script");
+        for (Element script : scripts) {
+            String data = script.data();
+            Matcher latM = LAT_PATTERN.matcher(data);
+            Matcher lngM = LNG_PATTERN.matcher(data);
+            if (latM.find() && lngM.find()) {
+                try {
+                    double latVal = Double.parseDouble(latM.group(1));
+                    double lngVal = Double.parseDouble(lngM.group(1));
+                    return new double[]{latVal, lngVal};
+                } catch (NumberFormatException e) {
+                    // continue to next script block
+                }
+            }
+        }
+        return null;
     }
 }

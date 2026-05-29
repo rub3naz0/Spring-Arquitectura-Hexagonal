@@ -104,7 +104,7 @@ public class InitialLoadUseCase implements InitialLoadInputPort {
             }
             matchedConcerts.add(sc);
             concerts.add(new Concert(sc.id(), venueId, sc.artistSlugs(),
-                sc.date(), sc.time(), null, sc.ticketUrl(), sc.sourceUrl(), now));
+                sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
         }
         log.info("Matched {} concerts to venues ({} unmatched)",
             matchedConcerts.size(), scrapedConcerts.size() - matchedConcerts.size());

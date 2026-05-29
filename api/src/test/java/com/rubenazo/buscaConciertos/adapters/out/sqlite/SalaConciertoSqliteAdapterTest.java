@@ -23,7 +23,7 @@ class SalaConciertoSqliteAdapterTest {
             CREATE TABLE IF NOT EXISTS salas_concierto (
                 id TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
                 city TEXT NOT NULL, province TEXT NOT NULL,
-                lat REAL, lng REAL, phone TEXT, website TEXT, image_url TEXT,
+                lat REAL, lng REAL, description TEXT, image_url TEXT,
                 source_url TEXT, updated_at TEXT NOT NULL
             )
             """);
@@ -83,5 +83,18 @@ class SalaConciertoSqliteAdapterTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).id()).isEqualTo("s1");
+    }
+
+    @Test
+    void findAll_returnsDescriptionField() {
+        jdbcTemplate.update(
+            "INSERT INTO salas_concierto(id, name, city, province, description, updated_at) VALUES (?,?,?,?,?,?)",
+            "s1", "Sala Apolo", "Barcelona", "Barcelona", "A historic venue", "2026-05-20T15:30:00Z"
+        );
+
+        var result = adapter.findAll();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).description()).isEqualTo("A historic venue");
     }
 }

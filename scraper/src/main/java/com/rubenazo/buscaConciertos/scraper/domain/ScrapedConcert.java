@@ -10,7 +10,6 @@ public record ScrapedConcert(
     LocalDate date,
     String time,
     String price,
-    String ticketUrl,
     String sourceUrl,
     String venueName,
     String venueProvince,
