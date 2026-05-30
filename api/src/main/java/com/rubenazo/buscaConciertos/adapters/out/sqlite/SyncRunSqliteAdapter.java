@@ -56,7 +56,7 @@ public class SyncRunSqliteAdapter implements SyncRunPort {
         String completedAt = Instant.now().toString();
         jdbcTemplate.update("""
             UPDATE sync_runs
-            SET status = 'completed', completed_at = ?,
+            SET status = 'completed', completed_at = ?, error_message = NULL,
                 salas_count = ?, artists_count = ?, concerts_count = ?,
                 errors_count = ?, discrepancies_count = ?
             WHERE id = ?
