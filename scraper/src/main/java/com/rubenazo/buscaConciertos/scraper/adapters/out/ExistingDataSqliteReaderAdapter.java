@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -25,6 +27,7 @@ public class ExistingDataSqliteReaderAdapter implements ExistingDataReaderPort {
     private final Supplier<Connection> connectionSupplier;
     private final Connection testConnectionRef;
 
+    @Autowired
     public ExistingDataSqliteReaderAdapter(@Value("${scraper.db-path}") String dbPath) {
         String jdbcUrl = "jdbc:sqlite:" + dbPath;
         this.connectionSupplier = () -> {
@@ -51,6 +54,11 @@ public class ExistingDataSqliteReaderAdapter implements ExistingDataReaderPort {
     @Override
     public Set<String> existingArtistIds() {
         return queryIds("SELECT id FROM artists");
+    }
+
+    @Override
+    public Set<String> enrichedArtistIds() {
+        return queryIds("SELECT id FROM artists WHERE description IS NOT NULL AND description != ''");
     }
 
     @Override

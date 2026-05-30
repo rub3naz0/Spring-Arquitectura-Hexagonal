@@ -42,6 +42,7 @@ class ExistingDataSqliteReaderAdapterTest {
             stmt.execute("""
                 CREATE TABLE IF NOT EXISTS artists (
                     id TEXT PRIMARY KEY, name TEXT NOT NULL,
+                    description TEXT,
                     updated_at TEXT NOT NULL
                 )
                 """);
@@ -58,8 +59,9 @@ class ExistingDataSqliteReaderAdapterTest {
 
     private void seedData(Connection conn) throws Exception {
         try (Statement stmt = conn.createStatement()) {
-            stmt.execute("INSERT INTO artists VALUES ('artist-1', 'Artist One', '2026-01-01T00:00:00Z')");
-            stmt.execute("INSERT INTO artists VALUES ('artist-2', 'Artist Two', '2026-01-01T00:00:00Z')");
+            stmt.execute("INSERT INTO artists VALUES ('artist-1', 'Artist One', 'A great artist', '2026-01-01T00:00:00Z')");
+            stmt.execute("INSERT INTO artists VALUES ('artist-2', 'Artist Two', NULL, '2026-01-01T00:00:00Z')");
+            stmt.execute("INSERT INTO artists VALUES ('artist-3', 'Artist Three', '', '2026-01-01T00:00:00Z')");
             stmt.execute("INSERT INTO salas_concierto VALUES ('sala-1', 'Sala One', 'Madrid', 'Madrid', '2026-01-01T00:00:00Z')");
             stmt.execute("INSERT INTO concerts VALUES ('concert-1', 'sala-1', '2026-06-15', '2026-01-01T00:00:00Z', 0)");
             stmt.execute("INSERT INTO concerts VALUES ('concert-2', 'sala-1', '2026-07-01', '2026-01-01T00:00:00Z', 0)");
@@ -79,7 +81,14 @@ class ExistingDataSqliteReaderAdapterTest {
     void existingArtistIds_returnsAllArtistIds() {
         Set<String> ids = adapter.existingArtistIds();
 
-        assertThat(ids).containsExactlyInAnyOrder("artist-1", "artist-2");
+        assertThat(ids).containsExactlyInAnyOrder("artist-1", "artist-2", "artist-3");
+    }
+
+    @Test
+    void enrichedArtistIds_returnsOnlyArtistsWithDescription() {
+        Set<String> ids = adapter.enrichedArtistIds();
+
+        assertThat(ids).containsExactly("artist-1");
     }
 
     @Test

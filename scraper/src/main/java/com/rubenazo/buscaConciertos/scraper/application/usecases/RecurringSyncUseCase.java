@@ -68,7 +68,6 @@ public class RecurringSyncUseCase implements RecurringSyncInputPort {
 
         // 1. Read existing IDs from SQLite
         Set<String> existingConcertIds = existingDataReaderPort.existingConcertIds();
-        Set<String> existingArtistIds = existingDataReaderPort.existingArtistIds();
         Set<String> existingVenueIds = existingDataReaderPort.existingVenueIds();
 
         // 2. Scrape concerts
@@ -129,14 +128,24 @@ public class RecurringSyncUseCase implements RecurringSyncInputPort {
         log.info("Matched {} new concerts to venues ({} unmatched)",
             matchedConcerts.size(), newScrapedConcerts.size() - matchedConcerts.size());
 
-        // 8. Enrich only new artists
-        List<ScrapedArtist> newScrapedArtists = artistEnrichmentUseCase.enrich(
-            matchedConcerts, existingArtistIds, discrepancies
+        // 8. Enrich artists: new from matched concerts + re-enrich existing without description
+        Set<String> enrichedArtistIds = existingDataReaderPort.enrichedArtistIds();
+        List<ScrapedArtist> fromNewConcerts = artistEnrichmentUseCase.enrich(
+            matchedConcerts, enrichedArtistIds, discrepancies
         );
+        List<ScrapedArtist> reEnrichedArtists = artistEnrichmentUseCase.enrich(
+            scrapedConcerts, enrichedArtistIds, discrepancies
+        );
+        Set<String> seen = new HashSet<>();
+        List<ScrapedArtist> newScrapedArtists = new ArrayList<>(fromNewConcerts);
+        newScrapedArtists.forEach(a -> seen.add(a.id()));
+        reEnrichedArtists.stream()
+            .filter(a -> seen.add(a.id()))
+            .forEach(newScrapedArtists::add);
         List<Artist> newArtists = newScrapedArtists.stream()
             .map(a -> a.toDomain(now))
             .toList();
-        log.info("Enriched {} new artists", newArtists.size());
+        log.info("Enriched {} artists ({} re-enriched)", newArtists.size(), reEnrichedArtists.size());
 
         // 9. Write staging
         List<SalaConcierto> newSalas = newScrapedVenues.stream()

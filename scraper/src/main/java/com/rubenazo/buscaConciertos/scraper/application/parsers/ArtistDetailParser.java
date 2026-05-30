@@ -40,9 +40,9 @@ public class ArtistDetailParser {
             }
         }
 
-        // Description: walk siblings after h3 until <!-- itemprop="description" --> comment
+        // Description: walk siblings after h3 inside div.texto
         String description = null;
-        Element h3 = doc.selectFirst("h3");
+        Element h3 = doc.selectFirst("div.texto h3");
         if (h3 != null) {
             List<String> parts = new ArrayList<>();
             Node current = h3.nextSibling();

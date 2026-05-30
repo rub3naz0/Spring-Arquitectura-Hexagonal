@@ -31,19 +31,20 @@ class ArtistEnrichmentUseCaseTest {
 
     private static final String CONCERT_DETAIL_HTML = """
         <html><body>
+        <div class="texto">
         <h3>Vetusta Morla</h3>
         <p>Una gran banda.</p>
-        <!-- itemprop="description" -->
+        </div>
         </body></html>
         """;
 
-    // HTML that includes an img[itemprop="image"] — simulates a real detail page
     private static final String CONCERT_DETAIL_WITH_IMAGE_HTML = """
         <html><body>
-        <h3>Russian Red</h3>
         <img itemprop="image" src="/doc/a/2023/a_russianred.jpg" />
+        <div class="texto">
+        <h3>Russian Red</h3>
         <p>Una gran artista.</p>
-        <!-- itemprop="description" -->
+        </div>
         </body></html>
         """;
 
@@ -158,8 +159,7 @@ class ArtistEnrichmentUseCaseTest {
 
         assertThat(artists).hasSize(1);
         ScrapedArtist artist = artists.get(0);
-        // Must use the detail page image, NOT the concert listing thumbnail /img/artist.jpg
-        assertThat(artist.imageUrl()).isEqualTo("/doc/a/2023/a_russianred.jpg");
+        assertThat(artist.imageUrl()).isEqualTo("https://conciertos.club/doc/a/2023/a_russianred.jpg");
         assertThat(artist.imageUrl()).doesNotContain("/img/artist.jpg");
     }
 }

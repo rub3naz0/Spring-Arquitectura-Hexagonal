@@ -59,9 +59,10 @@ class ArtistDetailParserTest {
     void parse_htmlWithItempropImage_extractsImageUrl() {
         String html = """
             <html><body>
-            <h3>Russian Red</h3>
             <img itemprop="image" src="/doc/a/2023/a_russianred.jpg" />
-            <!-- itemprop="description" -->
+            <div class="texto">
+            <h3>Russian Red</h3>
+            </div>
             </body></html>
             """;
         List<Discrepancy> discrepancies = new ArrayList<>();
@@ -76,9 +77,10 @@ class ArtistDetailParserTest {
     void parse_htmlWithoutItempropImage_imageUrlIsNull() {
         String html = """
             <html><body>
+            <div class="texto">
             <h3>Some Artist</h3>
             <p>A description paragraph.</p>
-            <!-- itemprop="description" -->
+            </div>
             </body></html>
             """;
         List<Discrepancy> discrepancies = new ArrayList<>();

@@ -11,10 +11,11 @@ public record StagingArtistDto(
     String genre,
     @JsonAlias("image_url") String imageUrl,
     String website,
+    String description,
     @JsonAlias("source_url") String sourceUrl,
     @JsonAlias("updated_at") String updatedAt
 ) {
     public Artist toDomain() {
-        return new Artist(id, name, genre, imageUrl, website, sourceUrl, null, Instant.parse(updatedAt));
+        return new Artist(id, name, genre, imageUrl, website, sourceUrl, description, Instant.parse(updatedAt));
     }
 }

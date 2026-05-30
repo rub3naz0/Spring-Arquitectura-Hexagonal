@@ -68,7 +68,7 @@ class RecurringSyncUseCaseTest {
     @Test
     void execute_knownConcertsAreSkipped() {
         when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of("existing-id"));
-        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
         when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of("barcelona-sala-1"));
         when(concertScraperUseCase.scrape(any(), any(), anyList()))
             .thenReturn(List.of(concertAtKnownVenue("existing-id"), concertAtKnownVenue("new-id")));
@@ -84,7 +84,7 @@ class RecurringSyncUseCaseTest {
     @Test
     void execute_knownVenuesAreNotScrapedAgain() {
         when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
-        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
         when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of("barcelona-sala-1"));
         when(concertScraperUseCase.scrape(any(), any(), anyList()))
             .thenReturn(List.of(concertAtKnownVenue("c1")));
@@ -101,7 +101,7 @@ class RecurringSyncUseCaseTest {
     void execute_newVenueIsScrapedAndWritten() {
         String newVenueId = "madrid-remo";
         when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
-        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
         when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
         when(concertScraperUseCase.scrape(any(), any(), anyList()))
             .thenReturn(List.of(concertAtNewVenue("c-new", "remo", "madrid")));
@@ -124,9 +124,9 @@ class RecurringSyncUseCaseTest {
     }
 
     @Test
-    void execute_onlyNewArtistSlugsAreEnriched() {
+    void execute_onlyEnrichedArtistSlugsAreSkipped() {
         when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
-        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of("known-artist"));
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of("known-artist"));
         when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of("barcelona-sala-1"));
         when(concertScraperUseCase.scrape(any(), any(), anyList()))
             .thenReturn(List.of(concertAtKnownVenue("c1")));
@@ -135,8 +135,8 @@ class RecurringSyncUseCaseTest {
 
         useCase.execute();
 
-        verify(artistEnrichmentUseCase).enrich(
-            argThat(list -> list.size() == 1),
+        verify(artistEnrichmentUseCase, times(2)).enrich(
+            anyList(),
             eq(Set.of("known-artist")),
             anyList()
         );
@@ -145,7 +145,7 @@ class RecurringSyncUseCaseTest {
     @Test
     void execute_alwaysWritesReport() {
         when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
-        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
         when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
         when(concertScraperUseCase.scrape(any(), any(), anyList())).thenReturn(List.of());
         when(venueScraperUseCase.scrapeByUrls(anyList(), anyList())).thenReturn(List.of());
@@ -173,7 +173,7 @@ class RecurringSyncUseCaseTest {
         );
 
         when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
-        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
         when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
         when(concertScraperUseCase.scrape(any(), any(), anyList()))
             .thenReturn(List.of(scraped));
