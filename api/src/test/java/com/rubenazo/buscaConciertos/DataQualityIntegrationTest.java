@@ -80,7 +80,7 @@ class DataQualityIntegrationTest {
                 null, null, null, null, BASE_TIME);
         artistWritePort.upsert(artist);
 
-        // Simulate detection: insert a data_quality row manually (as ImportUseCase would)
+        // Simulate detection: insert a data_quality row manually (as SyncUseCase would)
         DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "auto_found",
                 "Indie Rock", "https://tavily.com", BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq));
