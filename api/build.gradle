@@ -9,10 +9,12 @@ bootRun {
 
 dependencies {
     implementation project(':shared')
+    implementation project(':scraper')
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-json'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
-    runtimeOnly 'org.xerial:sqlite-jdbc:3.46.0.0'
+    implementation 'org.xerial:sqlite-jdbc:3.46.0.0'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation testFixtures(project(':shared'))

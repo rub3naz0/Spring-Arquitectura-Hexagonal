@@ -3,6 +3,8 @@ package com.rubenazo.buscaConciertos.scraper.adapters.out;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -18,11 +20,12 @@ class ExistingDataSqliteReaderAdapterTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // In-memory SQLite database
         connection = DriverManager.getConnection("jdbc:sqlite::memory:");
         createSchema(connection);
         seedData(connection);
-        adapter = new ExistingDataSqliteReaderAdapter("jdbc:sqlite::memory:", connection);
+        SingleConnectionDataSource dataSource = new SingleConnectionDataSource(connection, true);
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        adapter = new ExistingDataSqliteReaderAdapter(jdbcTemplate);
     }
 
     @AfterEach

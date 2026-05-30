@@ -44,3 +44,19 @@ CREATE INDEX IF NOT EXISTS idx_quality_status ON data_quality(status);
 INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('artists',          '2020-01-01T00:00:00Z');
 INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('concerts',         '2020-01-01T00:00:00Z');
 INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('salas-concierto',  '2020-01-01T00:00:00Z');
+
+CREATE TABLE IF NOT EXISTS sync_runs (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'running',
+    started_at TEXT NOT NULL,
+    completed_at TEXT,
+    salas_count INTEGER NOT NULL DEFAULT 0,
+    artists_count INTEGER NOT NULL DEFAULT 0,
+    concerts_count INTEGER NOT NULL DEFAULT 0,
+    errors_count INTEGER NOT NULL DEFAULT 0,
+    discrepancies_count INTEGER NOT NULL DEFAULT 0,
+    error_message TEXT,
+    created_at TEXT NOT NULL
+);
+
+UPDATE sync_runs SET status = 'failed', error_message = 'Server restarted during run' WHERE status = 'running';
