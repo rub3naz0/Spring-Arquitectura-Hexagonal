@@ -63,6 +63,11 @@ public class ArtistSqliteAdapter implements ArtistRepositoryPort, ArtistWritePor
     }
 
     @Override
+    public void touchUpdatedAt(String id, Instant updatedAt) {
+        jdbcTemplate.update("UPDATE artists SET updated_at = ? WHERE id = ?", updatedAt.toString(), id);
+    }
+
+    @Override
     public void updateField(String id, String field, String value, Instant updatedAt) {
         if (!ALLOWED_FIELDS.contains(field)) {
             throw new IllegalArgumentException("Invalid field name for artists table: " + field);

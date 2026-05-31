@@ -97,7 +97,10 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
             INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted)
             VALUES (?,?,?,?,?,?,?,0)
             ON CONFLICT(id) DO UPDATE SET
-                sala_concierto_id=excluded.sala_concierto_id, date=excluded.date, time=excluded.time,
+                sala_concierto_id = CASE
+                    WHEN (SELECT 1 FROM salas_concierto WHERE id = excluded.sala_concierto_id) IS NOT NULL
+                    THEN excluded.sala_concierto_id ELSE concerts.sala_concierto_id END,
+                date=excluded.date, time=excluded.time,
                 price=excluded.price, source_url=excluded.source_url,
                 updated_at=excluded.updated_at, deleted=0
             """,

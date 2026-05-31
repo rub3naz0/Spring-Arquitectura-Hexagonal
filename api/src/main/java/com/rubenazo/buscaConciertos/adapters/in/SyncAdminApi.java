@@ -39,12 +39,12 @@ public class SyncAdminApi {
     )
     @PostMapping
     public ResponseEntity<?> triggerSync() {
-        if (syncRunPort.isRunning()) {
-            return ResponseEntity.status(409).build();
-        }
-        String runId = syncRunPort.start();
-        syncInputPort.execute(runId);
-        return ResponseEntity.accepted().body(Map.of("runId", runId));
+        return syncRunPort.tryStart()
+            .map(runId -> {
+                syncInputPort.execute(runId);
+                return ResponseEntity.accepted().body((Object) Map.of("runId", runId));
+            })
+            .orElseGet(() -> ResponseEntity.status(409).build());
     }
 
     @Operation(

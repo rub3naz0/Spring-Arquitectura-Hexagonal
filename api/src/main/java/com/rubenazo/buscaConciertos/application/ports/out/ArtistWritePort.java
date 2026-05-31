@@ -7,4 +7,5 @@ import java.time.Instant;
 public interface ArtistWritePort {
     void upsert(Artist artist);
     void updateField(String id, String field, String value, Instant updatedAt);
+    void touchUpdatedAt(String id, Instant updatedAt);
 }

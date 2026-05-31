@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -55,6 +56,7 @@ public class SyncUseCase implements SyncInputPort {
     private final DataQualityWritePort qualityWriter;
     private final SyncRunPort syncRunPort;
     private final ApplicationEventPublisher eventPublisher;
+    private final TransactionTemplate txTemplate;
     private final Clock clock;
 
     public SyncUseCase(
@@ -69,6 +71,7 @@ public class SyncUseCase implements SyncInputPort {
         DataQualityWritePort qualityWriter,
         SyncRunPort syncRunPort,
         ApplicationEventPublisher eventPublisher,
+        TransactionTemplate txTemplate,
         Clock clock
     ) {
         this.existingDataReaderPort = existingDataReaderPort;
@@ -82,6 +85,7 @@ public class SyncUseCase implements SyncInputPort {
         this.qualityWriter = qualityWriter;
         this.syncRunPort = syncRunPort;
         this.eventPublisher = eventPublisher;
+        this.txTemplate = txTemplate;
         this.clock = clock;
     }
 
@@ -103,6 +107,7 @@ public class SyncUseCase implements SyncInputPort {
         // 1. Read existing IDs from DB
         Set<String> existingConcertIds = existingDataReaderPort.existingConcertIds();
         Set<String> existingVenueIds = existingDataReaderPort.existingVenueIds();
+        Set<String> existingArtistIds = existingDataReaderPort.existingArtistIds();
         Set<String> enrichedArtistIds = existingDataReaderPort.enrichedArtistIds();
 
         // 2. Scrape concerts
@@ -159,7 +164,12 @@ public class SyncUseCase implements SyncInputPort {
                 sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
         }
 
-        // 8. Enrich artists (errors swallowed)
+        // 8. Collect all artist slugs referenced by new concerts
+        Set<String> referencedArtistSlugs = newConcerts.stream()
+            .flatMap(c -> c.artistIds().stream())
+            .collect(Collectors.toSet());
+
+        // 9. Enrich artists not yet in DB or without description (errors swallowed)
         List<Artist> newArtists = new ArrayList<>();
         try {
             List<ScrapedArtist> scraped = artistEnrichmentUseCase.enrich(
@@ -171,52 +181,89 @@ public class SyncUseCase implements SyncInputPort {
             log.warn("[{}] Artist enrichment failed (sync continues): {}", runId, e.getMessage());
         }
 
-        // 9. Delete past concerts
-        int pastDeleted = concertWriter.deleteBeforeDate(today);
-        log.info("[{}] Deleted {} past concerts", runId, pastDeleted);
+        Set<String> enrichedNow = newArtists.stream().map(Artist::id).collect(Collectors.toSet());
 
-        // 10. FK-safe upsert order: salas → artists → concerts
+        // 10. Build stub artists for slugs that don't exist in DB and weren't enriched
+        List<Artist> stubArtists = new ArrayList<>();
+        for (String slug : referencedArtistSlugs) {
+            if (!existingArtistIds.contains(slug) && !enrichedNow.contains(slug)) {
+                String displayName = matchedConcerts.stream()
+                    .filter(sc -> sc.artistSlugs().contains(slug))
+                    .map(ScrapedConcert::artistName)
+                    .findFirst().orElse(slug);
+                stubArtists.add(new Artist(slug, displayName, null, null, null, null, null, now));
+            }
+        }
+        if (!stubArtists.isEmpty()) {
+            log.info("[{}] {} stub artists created to satisfy FK", runId, stubArtists.size());
+        }
+
         List<SalaConcierto> newSalas = newScrapedVenues.stream()
             .map(v -> v.toDomain(now))
             .toList();
 
-        for (SalaConcierto sala : newSalas) {
-            salaWriter.upsert(sala);
-        }
-        for (Artist artist : newArtists) {
-            artistWriter.upsert(artist);
-        }
-        for (Concert concert : newConcerts) {
-            concertWriter.upsert(concert);
-        }
-
-        // 11. Update sync metadata
-        if (!newSalas.isEmpty()) syncMetaWriter.updateLastModified("salas-concierto", now);
-        if (!newArtists.isEmpty()) syncMetaWriter.updateLastModified("artists", now);
-        if (!newConcerts.isEmpty()) syncMetaWriter.updateLastModified("concerts", now);
-
-        // 12. Data quality detection (errors swallowed)
+        final List<Artist> enrichedArtists = newArtists;
         int discrepancyCount = discrepancies.size();
-        try {
-            List<DataQuality> issues = buildQualityIssues(newSalas, newArtists, newConcerts, now);
-            qualityWriter.saveAll(issues);
 
-            List<String> salaIds = newSalas.stream().map(SalaConcierto::id).toList();
-            List<String> artistIds = newArtists.stream().map(Artist::id).toList();
-            if (!salaIds.isEmpty() || !artistIds.isEmpty()) {
-                eventPublisher.publishEvent(new DataQualityCheckEvent(salaIds, artistIds));
+        txTemplate.executeWithoutResult(status -> {
+            // 11. Delete past concerts
+            int pastDeleted = concertWriter.deleteBeforeDate(today);
+            log.info("[{}] Deleted {} past concerts", runId, pastDeleted);
+
+            // 12. FK-safe upsert order: salas → artists → concerts
+            for (SalaConcierto sala : newSalas) {
+                salaWriter.upsert(sala);
             }
-        } catch (Exception e) {
-            log.warn("[{}] Data quality detection failed (sync continues): {}", runId, e.getMessage());
-        }
+            for (Artist artist : enrichedArtists) {
+                artistWriter.upsert(artist);
+            }
+            for (Artist stub : stubArtists) {
+                artistWriter.upsert(stub);
+            }
 
-        // 13. Complete the run
-        syncRunPort.complete(runId,
-            newSalas.size(), newArtists.size(), newConcerts.size(),
-            0, discrepancyCount);
+            // 13. Bump updated_at for existing artists with new concerts
+            Set<String> alreadyUpserted = new HashSet<>(enrichedNow);
+            stubArtists.forEach(s -> alreadyUpserted.add(s.id()));
+            for (String slug : referencedArtistSlugs) {
+                if (existingArtistIds.contains(slug) && !alreadyUpserted.contains(slug)) {
+                    artistWriter.touchUpdatedAt(slug, now);
+                }
+            }
+
+            for (Concert concert : newConcerts) {
+                concertWriter.upsert(concert);
+            }
+
+            // 14. Update sync metadata
+            boolean artistsChanged = !enrichedArtists.isEmpty() || !stubArtists.isEmpty()
+                || referencedArtistSlugs.stream().anyMatch(existingArtistIds::contains);
+            if (!newSalas.isEmpty()) syncMetaWriter.updateLastModified("salas-concierto", now);
+            if (artistsChanged) syncMetaWriter.updateLastModified("artists", now);
+            if (!newConcerts.isEmpty()) syncMetaWriter.updateLastModified("concerts", now);
+
+            // 15. Data quality detection (errors swallowed)
+            try {
+                List<DataQuality> issues = buildQualityIssues(newSalas, enrichedArtists, newConcerts, now);
+                qualityWriter.saveAll(issues);
+            } catch (Exception e) {
+                log.warn("[{}] Data quality detection failed (sync continues): {}", runId, e.getMessage());
+            }
+
+            // 16. Complete the run
+            syncRunPort.complete(runId,
+                newSalas.size(), enrichedArtists.size(), newConcerts.size(),
+                0, discrepancyCount);
+        });
+
+        // 17. Post-commit events (outside transaction)
+        List<String> salaIds = newSalas.stream().map(SalaConcierto::id).toList();
+        List<String> artistIds = enrichedArtists.stream().map(Artist::id).toList();
+        if (!salaIds.isEmpty() || !artistIds.isEmpty()) {
+            eventPublisher.publishEvent(new DataQualityCheckEvent(salaIds, artistIds));
+        }
 
         log.info("[{}] Sync completed — salas={} artists={} concerts={} discrepancies={}",
-            runId, newSalas.size(), newArtists.size(), newConcerts.size(), discrepancyCount);
+            runId, newSalas.size(), enrichedArtists.size(), newConcerts.size(), discrepancyCount);
     }
 
     private List<DataQuality> buildQualityIssues(

@@ -40,8 +40,7 @@ class SyncAdminApiTest {
 
     @Test
     void postSync_returns202WithRunIdWhenIdle() throws Exception {
-        when(syncRunPort.isRunning()).thenReturn(false);
-        when(syncRunPort.start()).thenReturn("new-run-id");
+        when(syncRunPort.tryStart()).thenReturn(Optional.of("new-run-id"));
 
         mockMvc.perform(post("/api/admin/sync").contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isAccepted())
@@ -50,19 +49,17 @@ class SyncAdminApiTest {
 
     @Test
     void postSync_returns409WhenAlreadyRunning() throws Exception {
-        when(syncRunPort.isRunning()).thenReturn(true);
+        when(syncRunPort.tryStart()).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/api/admin/sync").contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isConflict());
 
-        verify(syncRunPort, never()).start();
         verify(syncInputPort, never()).execute(anyString());
     }
 
     @Test
     void postSync_triggersAsyncExecute() throws Exception {
-        when(syncRunPort.isRunning()).thenReturn(false);
-        when(syncRunPort.start()).thenReturn("run-abc");
+        when(syncRunPort.tryStart()).thenReturn(Optional.of("run-abc"));
 
         mockMvc.perform(post("/api/admin/sync").contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isAccepted());

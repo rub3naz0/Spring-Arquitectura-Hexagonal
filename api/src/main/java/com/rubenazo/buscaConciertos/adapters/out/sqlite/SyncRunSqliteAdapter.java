@@ -6,6 +6,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
+import org.springframework.transaction.support.TransactionTemplate;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +17,7 @@ import java.util.UUID;
 public class SyncRunSqliteAdapter implements SyncRunPort {
 
     private final JdbcTemplate jdbcTemplate;
+    private final TransactionTemplate txTemplate;
 
     private static final RowMapper<SyncRun> ROW_MAPPER = (rs, rowNum) -> {
         String completedAtStr = rs.getString("completed_at");
@@ -34,8 +37,9 @@ public class SyncRunSqliteAdapter implements SyncRunPort {
         );
     };
 
-    public SyncRunSqliteAdapter(JdbcTemplate jdbcTemplate) {
+    public SyncRunSqliteAdapter(JdbcTemplate jdbcTemplate, TransactionTemplate txTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+        this.txTemplate = txTemplate;
     }
 
     @Override
@@ -49,6 +53,18 @@ public class SyncRunSqliteAdapter implements SyncRunPort {
             id, now, now
         );
         return id;
+    }
+
+    @Override
+    public Optional<String> tryStart() {
+        return txTemplate.execute(status -> {
+            Integer running = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM sync_runs WHERE status = 'running'", Integer.class);
+            if (running != null && running > 0) {
+                return Optional.empty();
+            }
+            return Optional.of(start());
+        });
     }
 
     @Override

@@ -4,7 +4,9 @@ import com.rubenazo.buscaConciertos.domain.SyncRun;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Optional;
 
@@ -36,7 +38,8 @@ class SyncRunSqliteAdapterTest {
             )
             """);
 
-        adapter = new SyncRunSqliteAdapter(jdbcTemplate);
+        var txTemplate = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        adapter = new SyncRunSqliteAdapter(jdbcTemplate, txTemplate);
     }
 
     @Test
