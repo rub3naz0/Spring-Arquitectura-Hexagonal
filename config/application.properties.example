@@ -5,6 +5,7 @@ spring.datasource.url=jdbc:sqlite:data/conciertos.db
 scraper.base-url=https://conciertos.club
 scraper.rate-limit-ms=500
 scraper.chunk-months=3
+scraper.lookahead-months=3
 scraper.reports-dir=data/reports
 
 # === Tavily (enrichment) ===

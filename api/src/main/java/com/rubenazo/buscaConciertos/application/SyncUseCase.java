@@ -24,6 +24,7 @@ import com.rubenazo.buscaConciertos.scraper.domain.ScrapedVenue;
 import com.rubenazo.buscaConciertos.scraper.domain.Severity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,7 @@ public class SyncUseCase implements SyncInputPort {
     private final ApplicationEventPublisher eventPublisher;
     private final TransactionTemplate txTemplate;
     private final Clock clock;
+    private final int lookaheadMonths;
 
     public SyncUseCase(
         ExistingDataReaderPort existingDataReaderPort,
@@ -72,7 +74,8 @@ public class SyncUseCase implements SyncInputPort {
         SyncRunPort syncRunPort,
         ApplicationEventPublisher eventPublisher,
         TransactionTemplate txTemplate,
-        Clock clock
+        Clock clock,
+        @Value("${scraper.lookahead-months:3}") int lookaheadMonths
     ) {
         this.existingDataReaderPort = existingDataReaderPort;
         this.concertScraperUseCase = concertScraperUseCase;
@@ -87,13 +90,21 @@ public class SyncUseCase implements SyncInputPort {
         this.eventPublisher = eventPublisher;
         this.txTemplate = txTemplate;
         this.clock = clock;
+        this.lookaheadMonths = lookaheadMonths;
     }
 
     @Override
     @Async
     public void execute(String runId) {
+        LocalDate today = LocalDate.now(clock);
+        execute(runId, today, today.plusMonths(lookaheadMonths));
+    }
+
+    @Override
+    @Async
+    public void execute(String runId, LocalDate from, LocalDate to) {
         try {
-            doExecute(runId);
+            doExecute(runId, from, to);
         } catch (Exception e) {
             log.error("Sync run {} failed: {}", runId, e.getMessage(), e);
             syncRunPort.fail(runId, e.getMessage());
@@ -101,7 +112,7 @@ public class SyncUseCase implements SyncInputPort {
         }
     }
 
-    private void doExecute(String runId) {
+    private void doExecute(String runId, LocalDate from, LocalDate to) {
         List<Discrepancy> discrepancies = new ArrayList<>();
 
         // 1. Read existing IDs from DB
@@ -111,10 +122,8 @@ public class SyncUseCase implements SyncInputPort {
         Set<String> enrichedArtistIds = existingDataReaderPort.enrichedArtistIds();
 
         // 2. Scrape concerts
-        LocalDate today = LocalDate.now(clock);
-        LocalDate end = today.plusMonths(3);
-        log.info("[{}] Scraping concerts from {} to {}", runId, today, end);
-        List<ScrapedConcert> allScrapedConcerts = concertScraperUseCase.scrape(today, end, discrepancies);
+        log.info("[{}] Scraping concerts from {} to {}", runId, from, to);
+        List<ScrapedConcert> allScrapedConcerts = concertScraperUseCase.scrape(from, to, discrepancies);
 
         // 3. Filter new concerts only
         List<ScrapedConcert> newScrapedConcerts = allScrapedConcerts.stream()
@@ -128,7 +137,8 @@ public class SyncUseCase implements SyncInputPort {
             .filter(href -> href != null && !href.isBlank())
             .distinct()
             .filter(href -> {
-                String[] parts = href.split("/");
+                String pathPart = href.startsWith("http") ? href.replaceFirst("https?://[^/]+", "") : href;
+                String[] parts = pathPart.split("/");
                 if (parts.length < 4) return true;
                 String venueId = SlugUtils.venueId(parts[1], parts[3]);
                 return !existingVenueIds.contains(venueId);
@@ -148,13 +158,16 @@ public class SyncUseCase implements SyncInputPort {
         List<Concert> newConcerts = new ArrayList<>();
         List<ScrapedConcert> matchedConcerts = new ArrayList<>();
 
+        Set<String> missingVenueIds = new HashSet<>();
         for (ScrapedConcert sc : newScrapedConcerts) {
-            String venueId = SlugUtils.venueId(sc.venueProvince(), sc.venueName());
-            if (!allVenueIds.contains(venueId)) {
+            String venueId = resolveVenueId(sc);
+            if (venueId == null || !allVenueIds.contains(venueId)) {
+                String fallbackId = venueId != null ? venueId : SlugUtils.venueId(sc.venueProvince(), sc.venueName());
+                missingVenueIds.add(fallbackId);
                 discrepancies.add(new Discrepancy(
                     DiscrepancyType.UNKNOWN_VENUE, Severity.WARNING,
                     "concert", sc.id(), "salaConciertoId",
-                    "known venue", venueId,
+                    "known venue", fallbackId,
                     sc.venueName() + " / " + sc.venueProvince(), now
                 ));
                 continue;
@@ -162,6 +175,11 @@ public class SyncUseCase implements SyncInputPort {
             matchedConcerts.add(sc);
             newConcerts.add(new Concert(sc.id(), venueId, sc.artistSlugs(),
                 sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
+        }
+        if (!missingVenueIds.isEmpty()) {
+            log.warn("[{}] {} concerts dropped — missing venue IDs (sample): {}", runId,
+                newScrapedConcerts.size() - newConcerts.size(),
+                missingVenueIds.stream().limit(5).toList());
         }
 
         // 8. Collect all artist slugs referenced by new concerts
@@ -207,7 +225,7 @@ public class SyncUseCase implements SyncInputPort {
 
         txTemplate.executeWithoutResult(status -> {
             // 11. Delete past concerts
-            int pastDeleted = concertWriter.deleteBeforeDate(today);
+            int pastDeleted = concertWriter.deleteBeforeDate(LocalDate.now(clock));
             log.info("[{}] Deleted {} past concerts", runId, pastDeleted);
 
             // 12. FK-safe upsert order: salas → artists → concerts
@@ -305,5 +323,14 @@ public class SyncUseCase implements SyncInputPort {
         }
 
         return issues;
+    }
+
+    private String resolveVenueId(ScrapedConcert sc) {
+        String href = sc.venueHref();
+        if (href == null || href.isBlank()) return null;
+        String pathPart = href.startsWith("http") ? href.replaceFirst("https?://[^/]+", "") : href;
+        String[] parts = pathPart.split("/");
+        if (parts.length < 4) return null;
+        return parts[1] + "-" + parts[3];
     }
 }

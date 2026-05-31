@@ -82,18 +82,19 @@ public class VenueScraperUseCase {
         return venues;
     }
 
-    public List<ScrapedVenue> scrapeByUrls(List<String> relativeVenueUrls, List<Discrepancy> discrepancies) {
+    public List<ScrapedVenue> scrapeByUrls(List<String> venueUrls, List<Discrepancy> discrepancies) {
         List<ScrapedVenue> venues = new ArrayList<>();
 
-        for (String relativeUrl : relativeVenueUrls) {
-            // URL format: /{province}/locales/{slug}
-            String[] parts = relativeUrl.split("/");
-            // parts: ["", "{province}", "locales", "{slug}"]
+        for (String url : venueUrls) {
+            boolean absolute = url.startsWith("http://") || url.startsWith("https://");
+            String detailUrl = absolute ? url : baseUrl + url;
+
+            String pathPart = absolute ? url.replaceFirst("https?://[^/]+", "") : url;
+            String[] parts = pathPart.split("/");
             if (parts.length < 4) continue;
             String province = parts[1];
             String slug = parts[3];
 
-            String detailUrl = baseUrl + relativeUrl;
             log.info("Fetching venue detail: {}", detailUrl);
 
             String detailHtml;

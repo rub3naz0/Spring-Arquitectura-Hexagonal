@@ -41,6 +41,7 @@ public class JsoupHtmlFetchAdapter implements HtmlFetchPort {
                 Connection.Response response = Jsoup.connect(url)
                     .userAgent(USER_AGENT)
                     .timeout(TIMEOUT_MS)
+                    .maxBodySize(0)
                     .ignoreHttpErrors(true)
                     .execute();
 

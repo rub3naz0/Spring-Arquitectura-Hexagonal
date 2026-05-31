@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
@@ -38,10 +40,16 @@ public class SyncAdminApi {
         }
     )
     @PostMapping
-    public ResponseEntity<?> triggerSync() {
+    public ResponseEntity<?> triggerSync(
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
         return syncRunPort.tryStart()
             .map(runId -> {
-                syncInputPort.execute(runId);
+                if (from != null && to != null) {
+                    syncInputPort.execute(runId, from, to);
+                } else {
+                    syncInputPort.execute(runId);
+                }
                 return ResponseEntity.accepted().body((Object) Map.of("runId", runId));
             })
             .orElseGet(() -> ResponseEntity.status(409).build());

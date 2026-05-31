@@ -75,7 +75,7 @@ class SyncUseCaseTest {
         syncUseCase = new SyncUseCase(
             existingDataReaderPort, concertScraperUseCase, venueScraperUseCase,
             artistEnrichmentUseCase, salaWriter, artistWriter, concertWriter,
-            syncMetaWriter, qualityWriter, syncRunPort, eventPublisher, txTemplate, clock
+            syncMetaWriter, qualityWriter, syncRunPort, eventPublisher, txTemplate, clock, 3
         );
     }
 
