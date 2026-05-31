@@ -25,6 +25,7 @@ gradle-app.setting
 # Environment
 .env
 .env.local
+config/application.properties
 
 # Compiled class file
 *.class

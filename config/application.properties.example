@@ -1,0 +1,12 @@
+# === Database ===
+spring.datasource.url=jdbc:sqlite:data/conciertos.db
+
+# === Scraper ===
+scraper.base-url=https://conciertos.club
+scraper.rate-limit-ms=500
+scraper.chunk-months=3
+scraper.reports-dir=data/reports
+
+# === Tavily (enrichment) ===
+app.tavily.api-key=YOUR_TAVILY_API_KEY
+app.tavily.max-calls-per-import=20
