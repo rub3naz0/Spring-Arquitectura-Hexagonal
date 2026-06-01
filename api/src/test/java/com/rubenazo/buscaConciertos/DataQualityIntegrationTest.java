@@ -324,6 +324,14 @@ class DataQualityIntegrationTest {
             .andExpect(jsonPath("$[0].score").value(0.91));
     }
 
+    // --- Scenario: approve-all without minScore returns 400 ---
+
+    @Test
+    void approveAll_missingMinScore_returns400() throws Exception {
+        mockMvc.perform(post("/api/admin/quality/approve-all"))
+            .andExpect(status().isBadRequest());
+    }
+
     // --- listIssues with auto_approved status filter ---
 
     @Test
