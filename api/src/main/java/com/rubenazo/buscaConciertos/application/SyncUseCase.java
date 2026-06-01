@@ -350,7 +350,7 @@ public class SyncUseCase implements SyncInputPort {
                                    String field, String value, Instant now) {
         if (value == null || value.isBlank()) {
             String severity = FieldSeverity.of(entityType, field).toDbValue();
-            issues.add(new DataQuality(null, entityType, entityId, field, "missing", severity, null, null, now));
+            issues.add(new DataQuality(null, entityType, entityId, field, "missing", severity, null, null, null, now));
         }
     }
 

@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface DataQualityWritePort {
     void saveAll(List<DataQuality> issues);
-    void updateSuggestion(Long id, String status, String suggested, String source, Instant updatedAt);
+    void updateSuggestion(Long id, String status, String suggested, String source, Double score, Instant updatedAt);
     void updateStatus(Long id, String status, Instant updatedAt);
 }

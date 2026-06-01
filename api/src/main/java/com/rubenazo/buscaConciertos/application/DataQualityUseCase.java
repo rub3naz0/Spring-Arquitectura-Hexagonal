@@ -33,12 +33,15 @@ public class DataQualityUseCase implements DataQualityInputPort {
 
     private static final Logger log = LoggerFactory.getLogger(DataQualityUseCase.class);
 
-    private static final List<String> VALID_STATUSES = List.of("missing", "auto_found", "approved", "rejected");
+    private static final List<String> VALID_STATUSES = List.of(
+        "missing", "auto_found", "approved", "auto_approved", "rejected"
+    );
     private static final double SCORE_THRESHOLD = 0.7;
 
     // Enrichable fields per entity type — concerts are never enriched
-    private static final Set<String> SALA_ENRICHABLE_FIELDS = Set.of("phone", "website", "address", "image_url");
-    private static final Set<String> ARTIST_ENRICHABLE_FIELDS = Set.of("website", "genre");
+    // Only fields that physically exist on the target table are listed here
+    private static final Set<String> SALA_ENRICHABLE_FIELDS = Set.of("address", "description", "image_url");
+    private static final Set<String> ARTIST_ENRICHABLE_FIELDS = Set.of("genre", "website", "description", "image_url");
 
     private static final String RESOURCE_ARTISTS = "artists";
     private static final String RESOURCE_SALAS = "salas-concierto";
@@ -51,6 +54,7 @@ public class DataQualityUseCase implements DataQualityInputPort {
     private final SyncMetadataWritePort syncMetadataWritePort;
     private final Clock clock;
     private final int maxCallsPerImport;
+    private final double autoFillThreshold;
     private final ArtistRepositoryPort artistRepository;
     private final SalaConciertoRepositoryPort salaRepository;
 
@@ -64,7 +68,8 @@ public class DataQualityUseCase implements DataQualityInputPort {
         Clock clock,
         @Value("${app.tavily.max-calls-per-import:20}") int maxCallsPerImport,
         ArtistRepositoryPort artistRepository,
-        SalaConciertoRepositoryPort salaRepository
+        SalaConciertoRepositoryPort salaRepository,
+        @Value("${app.tavily.auto-fill-threshold:0.8}") double autoFillThreshold
     ) {
         this.repository = repository;
         this.writer = writer;
@@ -74,6 +79,7 @@ public class DataQualityUseCase implements DataQualityInputPort {
         this.syncMetadataWritePort = syncMetadataWritePort;
         this.clock = clock;
         this.maxCallsPerImport = maxCallsPerImport;
+        this.autoFillThreshold = autoFillThreshold;
         this.artistRepository = artistRepository;
         this.salaRepository = salaRepository;
     }
@@ -91,7 +97,7 @@ public class DataQualityUseCase implements DataQualityInputPort {
         artistRepository.findAll().forEach(a -> namesBySlug.put(a.id(), a.name()));
         salaRepository.findAll().forEach(s -> namesBySlug.put(s.id(), s.name()));
 
-        // Partition: salas first (prioritized), then artists; skip concerts
+        // Partition: salas first (prioritized), then artists; skip concerts and non-enrichable fields
         List<DataQuality> salas = new ArrayList<>();
         List<DataQuality> artists = new ArrayList<>();
         for (DataQuality row : missingRows) {
@@ -120,9 +126,16 @@ public class DataQualityUseCase implements DataQualityInputPort {
                 results.stream()
                     .filter(r -> r.score() >= SCORE_THRESHOLD)
                     .findFirst()
-                    .ifPresent(best ->
-                        writer.updateSuggestion(row.id(), "auto_found", best.content(), best.url(), now)
-                    );
+                    .ifPresent(best -> {
+                        boolean isSevere = isSevereField(row.entityType(), row.field());
+                        boolean autoFillable = !isSevere && best.score() >= autoFillThreshold;
+                        if (autoFillable) {
+                            applyResolution(row.entityType(), row.entityId(), row.field(), best.content(), now);
+                            writer.updateSuggestion(row.id(), "auto_approved", best.content(), best.url(), best.score(), now);
+                        } else {
+                            writer.updateSuggestion(row.id(), "auto_found", best.content(), best.url(), best.score(), now);
+                        }
+                    });
             } catch (Exception ex) {
                 callCount++;
                 log.error("Tavily search failed for entity_type={} entity_id={} field={}: {}",
@@ -131,22 +144,60 @@ public class DataQualityUseCase implements DataQualityInputPort {
         }
     }
 
+    private boolean isSevereField(String entityType, String field) {
+        if ("sala".equals(entityType)) {
+            return "address".equals(field);
+        }
+        if ("artist".equals(entityType)) {
+            return "genre".equals(field);
+        }
+        return false;
+    }
+
     private String buildQuery(DataQuality row, Map<String, String> namesBySlug) {
         String name = namesBySlug.getOrDefault(row.entityId(), row.entityId());
         return name + " " + row.field();
     }
 
+    /**
+     * Shared write path for both manual approve and auto-fill.
+     * Writes the field value to the entity and bumps sync_meta.last_modified.
+     */
+    private void applyResolution(String entityType, String entityId, String field, String value, Instant now) {
+        if ("artist".equals(entityType)) {
+            artistWritePort.updateField(entityId, field, value, now);
+            syncMetadataWritePort.updateLastModified(RESOURCE_ARTISTS, now);
+        } else if ("sala".equals(entityType)) {
+            salaConciertoWritePort.updateField(entityId, field, value, now);
+            syncMetadataWritePort.updateLastModified(RESOURCE_SALAS, now);
+        }
+    }
+
     @Override
     public List<DataQuality> listIssues(String status) {
+        return listIssues(status, null);
+    }
+
+    @Override
+    public List<DataQuality> listIssues(String status, Double minScore) {
         if (status != null && !VALID_STATUSES.contains(status)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown status: " + status);
         }
+        List<DataQuality> rows;
         if (status == null) {
-            return VALID_STATUSES.stream()
+            rows = VALID_STATUSES.stream()
                 .flatMap(s -> repository.findByStatus(s).stream())
                 .toList();
+        } else {
+            rows = repository.findByStatus(status);
         }
-        return repository.findByStatus(status);
+        if (minScore != null) {
+            double threshold = minScore;
+            rows = rows.stream()
+                .filter(dq -> dq.score() != null && dq.score() >= threshold)
+                .toList();
+        }
+        return rows;
     }
 
     @Override
@@ -155,15 +206,7 @@ public class DataQualityUseCase implements DataQualityInputPort {
         guardNotTerminal(dq);
 
         Instant now = Instant.now(clock);
-
-        if ("artist".equals(dq.entityType())) {
-            artistWritePort.updateField(dq.entityId(), dq.field(), dq.suggested(), now);
-            syncMetadataWritePort.updateLastModified(RESOURCE_ARTISTS, now);
-        } else if ("sala".equals(dq.entityType())) {
-            salaConciertoWritePort.updateField(dq.entityId(), dq.field(), dq.suggested(), now);
-            syncMetadataWritePort.updateLastModified(RESOURCE_SALAS, now);
-        }
-
+        applyResolution(dq.entityType(), dq.entityId(), dq.field(), dq.suggested(), now);
         writer.updateStatus(id, "approved", now);
     }
 
@@ -176,6 +219,19 @@ public class DataQualityUseCase implements DataQualityInputPort {
         writer.updateStatus(id, "rejected", now);
     }
 
+    @Override
+    public int approveAll(double minScore, String severityFilter) {
+        List<DataQuality> candidates = repository.findByStatusAndScore("auto_found", minScore, severityFilter);
+        Instant now = Instant.now(clock);
+        int count = 0;
+        for (DataQuality dq : candidates) {
+            applyResolution(dq.entityType(), dq.entityId(), dq.field(), dq.suggested(), now);
+            writer.updateStatus(dq.id(), "approved", now);
+            count++;
+        }
+        return count;
+    }
+
     private DataQuality findOrThrow(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -183,7 +239,7 @@ public class DataQualityUseCase implements DataQualityInputPort {
     }
 
     private void guardNotTerminal(DataQuality dq) {
-        if ("approved".equals(dq.status()) || "rejected".equals(dq.status())) {
+        if ("approved".equals(dq.status()) || "rejected".equals(dq.status()) || "auto_approved".equals(dq.status())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Cannot transition from status '" + dq.status() + "'");
         }

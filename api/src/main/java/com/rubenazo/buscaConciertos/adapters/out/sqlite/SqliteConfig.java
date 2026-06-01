@@ -26,6 +26,7 @@ public class SqliteConfig {
             @Override
             public void populate(Connection connection) throws SQLException {
                 SqliteSchemaMigrations.ensureSeverityColumn(connection);
+                SqliteSchemaMigrations.ensureScoreColumn(connection);
             }
         };
 

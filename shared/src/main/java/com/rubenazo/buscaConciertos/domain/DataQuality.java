@@ -11,5 +11,6 @@ public record DataQuality(
     String severity,
     String suggested,
     String source,
+    Double score,
     Instant updatedAt
 ) {}

@@ -14,7 +14,7 @@ class DataQualityIssueDtoTest {
     @Test
     void from_mapsAllFieldsFromDomainRecord() {
         DataQuality dq = new DataQuality(42L, "sala", "s1", "phone", "auto_found",
-                "non_severe", "+34 91 123 4567", "https://source.com", FIXED);
+                "non_severe", "+34 91 123 4567", "https://source.com", 0.91, FIXED);
 
         DataQualityIssueDto dto = DataQualityIssueDto.from(dq);
 
@@ -26,18 +26,40 @@ class DataQualityIssueDtoTest {
         assertThat(dto.suggested()).isEqualTo("+34 91 123 4567");
         assertThat(dto.source()).isEqualTo("https://source.com");
         assertThat(dto.updatedAt()).isEqualTo(FIXED);
+        assertThat(dto.score()).isEqualTo(0.91);
     }
 
     @Test
     void from_handlesNullOptionalFields() {
         DataQuality dq = new DataQuality(1L, "artist", "a1", "genre", "missing",
-                "severe", null, null, FIXED);
+                "severe", null, null, null, FIXED);
 
         DataQualityIssueDto dto = DataQualityIssueDto.from(dq);
 
         assertThat(dto.id()).isEqualTo(1L);
         assertThat(dto.suggested()).isNull();
         assertThat(dto.source()).isNull();
+        assertThat(dto.score()).isNull();
+    }
+
+    @Test
+    void from_mapsNullScoreFromDomainRecord() {
+        DataQuality dq = new DataQuality(5L, "artist", "a1", "genre", "missing",
+                "severe", null, null, null, FIXED);
+
+        DataQualityIssueDto dto = DataQualityIssueDto.from(dq);
+
+        assertThat(dto.score()).isNull();
+    }
+
+    @Test
+    void from_mapsNonNullScoreFromDomainRecord() {
+        DataQuality dq = new DataQuality(6L, "sala", "s1", "description", "auto_found",
+                "non_severe", "Nice venue", "https://src.com", 0.85, FIXED);
+
+        DataQualityIssueDto dto = DataQualityIssueDto.from(dq);
+
+        assertThat(dto.score()).isEqualTo(0.85);
     }
 
     @Test

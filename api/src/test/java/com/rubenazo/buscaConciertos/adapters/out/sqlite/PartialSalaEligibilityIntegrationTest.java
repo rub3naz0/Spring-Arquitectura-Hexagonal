@@ -127,7 +127,7 @@ class PartialSalaEligibilityIntegrationTest {
 
         // Add severe data quality for the partial sala
         qualityAdapter.saveAll(List.of(
-            new DataQuality(null, "sala", "sala-partial", "address", "missing", "severe", null, null, NOW)
+            new DataQuality(null, "sala", "sala-partial", "address", "missing", "severe", null, null, null, NOW)
         ));
 
         // Concert is now excluded

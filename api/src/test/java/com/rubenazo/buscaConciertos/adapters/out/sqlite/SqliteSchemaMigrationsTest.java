@@ -113,6 +113,57 @@ class SqliteSchemaMigrationsTest {
         );
     }
 
+    // --- score column: adds when absent, idempotent on re-run ---
+
+    @Test
+    void ensureScoreColumn_addsColumnWhenTableExistsWithoutIt() throws SQLException {
+        // Create data_quality WITHOUT score column (legacy schema)
+        connection.createStatement().execute("""
+            CREATE TABLE data_quality (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+                field TEXT NOT NULL, status TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'non_severe',
+                suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
+                UNIQUE(entity_type, entity_id, field)
+            )
+            """);
+
+        SqliteSchemaMigrations.ensureScoreColumn(connection);
+
+        List<String> cols = getColumnNames(connection, "data_quality");
+        assertThat(cols).contains("score");
+    }
+
+    @Test
+    void ensureScoreColumn_isIdempotentOnLegacyTable() throws SQLException {
+        connection.createStatement().execute("""
+            CREATE TABLE data_quality (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+                field TEXT NOT NULL, status TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'non_severe',
+                suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
+                UNIQUE(entity_type, entity_id, field)
+            )
+            """);
+
+        assertThatNoException().isThrownBy(() -> {
+            SqliteSchemaMigrations.ensureScoreColumn(connection);
+            SqliteSchemaMigrations.ensureScoreColumn(connection);
+        });
+
+        List<String> cols = getColumnNames(connection, "data_quality");
+        assertThat(cols).contains("score");
+    }
+
+    @Test
+    void ensureScoreColumn_doesNothingWhenTableAbsent() {
+        assertThatNoException().isThrownBy(() ->
+            SqliteSchemaMigrations.ensureScoreColumn(connection)
+        );
+    }
+
     // --- Helper ---
 
     private List<String> getColumnNames(Connection conn, String tableName) throws SQLException {

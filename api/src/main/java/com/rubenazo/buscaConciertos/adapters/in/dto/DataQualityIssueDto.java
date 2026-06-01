@@ -12,6 +12,7 @@ public record DataQualityIssueDto(
     String status,
     String suggested,
     String source,
+    Double score,
     Instant updatedAt
 ) {
     public static DataQualityIssueDto from(DataQuality dq) {
@@ -23,6 +24,7 @@ public record DataQualityIssueDto(
             dq.status(),
             dq.suggested(),
             dq.source(),
+            dq.score(),
             dq.updatedAt()
         );
     }
