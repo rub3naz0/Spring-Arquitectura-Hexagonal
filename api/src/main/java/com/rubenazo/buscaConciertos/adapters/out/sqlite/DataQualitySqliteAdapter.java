@@ -22,6 +22,7 @@ public class DataQualitySqliteAdapter implements DataQualityRepositoryPort, Data
         rs.getString("entity_id"),
         rs.getString("field"),
         rs.getString("status"),
+        rs.getString("severity"),
         rs.getString("suggested"),
         rs.getString("source"),
         Instant.parse(rs.getString("updated_at"))
@@ -34,7 +35,7 @@ public class DataQualitySqliteAdapter implements DataQualityRepositoryPort, Data
     @Override
     public List<DataQuality> findByStatus(String status) {
         return jdbcTemplate.query(
-            "SELECT id, entity_type, entity_id, field, status, suggested, source, updated_at FROM data_quality WHERE status = ?",
+            "SELECT id, entity_type, entity_id, field, status, severity, suggested, source, updated_at FROM data_quality WHERE status = ?",
             ROW_MAPPER,
             status
         );
@@ -43,7 +44,7 @@ public class DataQualitySqliteAdapter implements DataQualityRepositoryPort, Data
     @Override
     public List<DataQuality> findByEntityTypeAndStatus(String entityType, String status) {
         return jdbcTemplate.query(
-            "SELECT id, entity_type, entity_id, field, status, suggested, source, updated_at FROM data_quality WHERE entity_type = ? AND status = ?",
+            "SELECT id, entity_type, entity_id, field, status, severity, suggested, source, updated_at FROM data_quality WHERE entity_type = ? AND status = ?",
             ROW_MAPPER,
             entityType, status
         );
@@ -52,7 +53,7 @@ public class DataQualitySqliteAdapter implements DataQualityRepositoryPort, Data
     @Override
     public Optional<DataQuality> findById(Long id) {
         List<DataQuality> results = jdbcTemplate.query(
-            "SELECT id, entity_type, entity_id, field, status, suggested, source, updated_at FROM data_quality WHERE id = ?",
+            "SELECT id, entity_type, entity_id, field, status, severity, suggested, source, updated_at FROM data_quality WHERE id = ?",
             ROW_MAPPER,
             id
         );
@@ -63,28 +64,32 @@ public class DataQualitySqliteAdapter implements DataQualityRepositoryPort, Data
     public void saveAll(List<DataQuality> issues) {
         for (DataQuality issue : issues) {
             jdbcTemplate.update("""
-                INSERT INTO data_quality(entity_type, entity_id, field, status, suggested, source, updated_at)
-                VALUES (?,?,?,?,?,?,?)
+                INSERT INTO data_quality(entity_type, entity_id, field, status, severity, suggested, source, updated_at)
+                VALUES (?,?,?,?,?,?,?,?)
                 ON CONFLICT(entity_type, entity_id, field) DO UPDATE SET
                     status = CASE
-                        WHEN excluded.status IN ('missing') AND data_quality.status IN ('approved', 'rejected') THEN data_quality.status
+                        WHEN excluded.status IN ('missing') AND data_quality.status IN ('auto_found', 'approved', 'rejected') THEN data_quality.status
                         ELSE excluded.status
                     END,
+                    severity = CASE
+                        WHEN data_quality.status IN ('auto_found', 'approved', 'rejected') THEN data_quality.severity
+                        ELSE excluded.severity
+                    END,
                     suggested = CASE
-                        WHEN data_quality.status IN ('approved', 'rejected') THEN data_quality.suggested
+                        WHEN data_quality.status IN ('auto_found', 'approved', 'rejected') THEN data_quality.suggested
                         ELSE excluded.suggested
                     END,
                     source = CASE
-                        WHEN data_quality.status IN ('approved', 'rejected') THEN data_quality.source
+                        WHEN data_quality.status IN ('auto_found', 'approved', 'rejected') THEN data_quality.source
                         ELSE excluded.source
                     END,
                     updated_at = CASE
-                        WHEN data_quality.status IN ('approved', 'rejected') THEN data_quality.updated_at
+                        WHEN data_quality.status IN ('auto_found', 'approved', 'rejected') THEN data_quality.updated_at
                         ELSE excluded.updated_at
                     END
                 """,
                 issue.entityType(), issue.entityId(), issue.field(), issue.status(),
-                issue.suggested(), issue.source(), issue.updatedAt().toString()
+                issue.severity(), issue.suggested(), issue.source(), issue.updatedAt().toString()
             );
         }
     }

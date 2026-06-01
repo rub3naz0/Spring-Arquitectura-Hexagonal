@@ -14,7 +14,7 @@ class DataQualityIssueDtoTest {
     @Test
     void from_mapsAllFieldsFromDomainRecord() {
         DataQuality dq = new DataQuality(42L, "sala", "s1", "phone", "auto_found",
-                "+34 91 123 4567", "https://source.com", FIXED);
+                "non_severe", "+34 91 123 4567", "https://source.com", FIXED);
 
         DataQualityIssueDto dto = DataQualityIssueDto.from(dq);
 
@@ -31,7 +31,7 @@ class DataQualityIssueDtoTest {
     @Test
     void from_handlesNullOptionalFields() {
         DataQuality dq = new DataQuality(1L, "artist", "a1", "genre", "missing",
-                null, null, FIXED);
+                "severe", null, null, FIXED);
 
         DataQualityIssueDto dto = DataQualityIssueDto.from(dq);
 

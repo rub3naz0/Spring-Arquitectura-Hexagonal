@@ -74,8 +74,8 @@ class DataQualityUseCaseTest {
 
     @Test
     void onDataQualityCheck_skipsConcertRows() {
-        DataQuality concertRow = new DataQuality(1L, "concert", "c1", "price", "missing", null, null, FIXED_NOW);
-        DataQuality artistRow = new DataQuality(2L, "artist", "a1", "genre", "missing", null, null, FIXED_NOW);
+        DataQuality concertRow = new DataQuality(1L, "concert", "c1", "price", "missing", "non_severe", null, null, FIXED_NOW);
+        DataQuality artistRow = new DataQuality(2L, "artist", "a1", "genre", "missing", "severe", null, null, FIXED_NOW);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(concertRow, artistRow));
         when(tavilySearch.search(anyString())).thenReturn(List.of());
@@ -90,7 +90,7 @@ class DataQualityUseCaseTest {
 
     @Test
     void onDataQualityCheck_updatesToAutoFoundWhenScoreAtLeastSeven() {
-        DataQuality artistRow = new DataQuality(10L, "artist", "a1", "genre", "missing", null, null, FIXED_NOW);
+        DataQuality artistRow = new DataQuality(10L, "artist", "a1", "genre", "missing", "severe", null, null, FIXED_NOW);
         TavilyResult highScore = new TavilyResult("Rock title", "https://source.com", "Indie Rock", 0.85);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(artistRow));
@@ -103,7 +103,7 @@ class DataQualityUseCaseTest {
 
     @Test
     void onDataQualityCheck_retainsMissingWhenScoreBelowThreshold() {
-        DataQuality artistRow = new DataQuality(11L, "artist", "a1", "website", "missing", null, null, FIXED_NOW);
+        DataQuality artistRow = new DataQuality(11L, "artist", "a1", "website", "missing", "non_severe", null, null, FIXED_NOW);
         TavilyResult lowScore = new TavilyResult("Low title", "https://low.com", "some content", 0.5);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(artistRow));
@@ -116,7 +116,7 @@ class DataQualityUseCaseTest {
 
     @Test
     void onDataQualityCheck_exactScoreThresholdIsAutoFound() {
-        DataQuality artistRow = new DataQuality(12L, "artist", "a1", "genre", "missing", null, null, FIXED_NOW);
+        DataQuality artistRow = new DataQuality(12L, "artist", "a1", "genre", "missing", "severe", null, null, FIXED_NOW);
         TavilyResult exactThreshold = new TavilyResult("Exact", "https://exact.com", "Pop", 0.7);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(artistRow));
@@ -137,11 +137,11 @@ class DataQualityUseCaseTest {
             FIXED_CLOCK, 3, artistRepository, salaRepository);
 
         List<DataQuality> rows = List.of(
-            new DataQuality(1L, "sala", "s1", "phone", "missing", null, null, FIXED_NOW),
-            new DataQuality(2L, "sala", "s2", "phone", "missing", null, null, FIXED_NOW),
-            new DataQuality(3L, "sala", "s3", "website", "missing", null, null, FIXED_NOW),
-            new DataQuality(4L, "artist", "a1", "genre", "missing", null, null, FIXED_NOW),
-            new DataQuality(5L, "artist", "a2", "website", "missing", null, null, FIXED_NOW)
+            new DataQuality(1L, "sala", "s1", "phone", "missing", "non_severe", null, null, FIXED_NOW),
+            new DataQuality(2L, "sala", "s2", "phone", "missing", "non_severe", null, null, FIXED_NOW),
+            new DataQuality(3L, "sala", "s3", "website", "missing", "non_severe", null, null, FIXED_NOW),
+            new DataQuality(4L, "artist", "a1", "genre", "missing", "severe", null, null, FIXED_NOW),
+            new DataQuality(5L, "artist", "a2", "website", "missing", "non_severe", null, null, FIXED_NOW)
         );
 
         when(repository.findByStatus("missing")).thenReturn(rows);
@@ -159,8 +159,8 @@ class DataQualityUseCaseTest {
             artistWritePort, salaConciertoWritePort, syncMetadataWritePort,
             FIXED_CLOCK, 1, artistRepository, salaRepository);
 
-        DataQuality salaRow = new DataQuality(1L, "sala", "s1", "phone", "missing", null, null, FIXED_NOW);
-        DataQuality artistRow = new DataQuality(2L, "artist", "a1", "genre", "missing", null, null, FIXED_NOW);
+        DataQuality salaRow = new DataQuality(1L, "sala", "s1", "phone", "missing", "non_severe", null, null, FIXED_NOW);
+        DataQuality artistRow = new DataQuality(2L, "artist", "a1", "genre", "missing", "severe", null, null, FIXED_NOW);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(artistRow, salaRow)); // artist first in list
         when(tavilySearch.search(anyString())).thenReturn(List.of());
@@ -179,7 +179,7 @@ class DataQualityUseCaseTest {
     @Test
     void onDataQualityCheck_noOpAdapterReturnsEmptyAndDoesNotUpdate() {
         // no-op returns empty list — no updates should happen
-        DataQuality salaRow = new DataQuality(1L, "sala", "s1", "phone", "missing", null, null, FIXED_NOW);
+        DataQuality salaRow = new DataQuality(1L, "sala", "s1", "phone", "missing", "non_severe", null, null, FIXED_NOW);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(salaRow));
         when(tavilySearch.search(anyString())).thenReturn(List.of()); // no-op behavior
@@ -193,8 +193,8 @@ class DataQualityUseCaseTest {
 
     @Test
     void onDataQualityCheck_tavilyExceptionDoesNotPropagateAndAppContinues() {
-        DataQuality salaRow1 = new DataQuality(1L, "sala", "s1", "phone", "missing", null, null, FIXED_NOW);
-        DataQuality salaRow2 = new DataQuality(2L, "sala", "s2", "phone", "missing", null, null, FIXED_NOW);
+        DataQuality salaRow1 = new DataQuality(1L, "sala", "s1", "phone", "missing", "non_severe", null, null, FIXED_NOW);
+        DataQuality salaRow2 = new DataQuality(2L, "sala", "s2", "phone", "missing", "non_severe", null, null, FIXED_NOW);
         TavilyResult good = new TavilyResult("Good", "https://good.com", "content", 0.9);
 
         when(repository.findByStatus("missing")).thenReturn(List.of(salaRow1, salaRow2));

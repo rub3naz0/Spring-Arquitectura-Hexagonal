@@ -42,16 +42,40 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
         this.clock = clock;
     }
 
+    private static final String ELIGIBILITY_CONDITIONS = """
+            AND NOT EXISTS (
+                SELECT 1 FROM data_quality dq
+                WHERE dq.entity_type = 'concert' AND dq.entity_id = c.id AND dq.severity = 'severe'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM data_quality dq
+                WHERE dq.entity_type = 'sala' AND dq.entity_id = c.sala_concierto_id AND dq.severity = 'severe'
+            )
+            AND EXISTS (
+                SELECT 1 FROM concert_artists ca2
+                WHERE ca2.concert_id = c.id
+            )
+            AND EXISTS (
+                SELECT 1 FROM concert_artists ca3
+                WHERE ca3.concert_id = c.id
+                AND NOT EXISTS (
+                    SELECT 1 FROM data_quality dq2
+                    WHERE dq2.entity_type = 'artist' AND dq2.entity_id = ca3.artist_id AND dq2.severity = 'severe'
+                )
+            )
+        """;
+
     @Override
     public List<Concert> findAll() {
         String today = LocalDate.now(clock).toString();
         return jdbcTemplate.query(
             """
             SELECT c.id, c.sala_concierto_id, c.date, c.time, c.price, c.source_url, c.updated_at,
-                   GROUP_CONCAT(ca.artist_id) as artist_ids
+                   GROUP_CONCAT(ca.artist_id ORDER BY ca.position) as artist_ids
             FROM concerts c
-            LEFT JOIN (SELECT * FROM concert_artists ORDER BY position) ca ON c.id = ca.concert_id
+            LEFT JOIN concert_artists ca ON c.id = ca.concert_id
             WHERE c.date >= ? AND c.deleted = 0
+            """ + ELIGIBILITY_CONDITIONS + """
             GROUP BY c.id
             ORDER BY c.date
             """,
@@ -66,10 +90,11 @@ public class ConcertSqliteAdapter implements ConcertRepositoryPort, ConcertWrite
         return jdbcTemplate.query(
             """
             SELECT c.id, c.sala_concierto_id, c.date, c.time, c.price, c.source_url, c.updated_at,
-                   GROUP_CONCAT(ca.artist_id) as artist_ids
+                   GROUP_CONCAT(ca.artist_id ORDER BY ca.position) as artist_ids
             FROM concerts c
-            LEFT JOIN (SELECT * FROM concert_artists ORDER BY position) ca ON c.id = ca.concert_id
+            LEFT JOIN concert_artists ca ON c.id = ca.concert_id
             WHERE c.date >= ? AND c.deleted = 0 AND c.updated_at >= ?
+            """ + ELIGIBILITY_CONDITIONS + """
             GROUP BY c.id
             ORDER BY c.date
             """,

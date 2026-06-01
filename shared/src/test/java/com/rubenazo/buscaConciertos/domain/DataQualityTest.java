@@ -14,7 +14,7 @@ class DataQualityTest {
     void shouldCreateDataQualityWithAllFields() {
         DataQuality dq = new DataQuality(
             1L, "artist", "a1", "genre", "missing",
-            null, null, NOW
+            "non_severe", null, null, NOW
         );
 
         assertThat(dq.id()).isEqualTo(1L);
@@ -22,6 +22,7 @@ class DataQualityTest {
         assertThat(dq.entityId()).isEqualTo("a1");
         assertThat(dq.field()).isEqualTo("genre");
         assertThat(dq.status()).isEqualTo("missing");
+        assertThat(dq.severity()).isEqualTo("non_severe");
         assertThat(dq.suggested()).isNull();
         assertThat(dq.source()).isNull();
         assertThat(dq.updatedAt()).isEqualTo(NOW);
@@ -31,7 +32,7 @@ class DataQualityTest {
     void shouldSupportNullIdForNewRecords() {
         DataQuality dq = new DataQuality(
             null, "sala", "s1", "phone", "missing",
-            null, null, NOW
+            "non_severe", null, null, NOW
         );
 
         assertThat(dq.id()).isNull();
@@ -42,7 +43,7 @@ class DataQualityTest {
     void shouldSupportSuggestedAndSource() {
         DataQuality dq = new DataQuality(
             2L, "artist", "a1", "website", "auto_found",
-            "https://artist.com", "https://tavily.com/result", NOW
+            "non_severe", "https://artist.com", "https://tavily.com/result", NOW
         );
 
         assertThat(dq.suggested()).isEqualTo("https://artist.com");
@@ -52,8 +53,8 @@ class DataQualityTest {
 
     @Test
     void shouldBeEqualForIdenticalValues() {
-        DataQuality a = new DataQuality(1L, "artist", "a1", "genre", "missing", null, null, NOW);
-        DataQuality b = new DataQuality(1L, "artist", "a1", "genre", "missing", null, null, NOW);
+        DataQuality a = new DataQuality(1L, "artist", "a1", "genre", "missing", "non_severe", null, null, NOW);
+        DataQuality b = new DataQuality(1L, "artist", "a1", "genre", "missing", "non_severe", null, null, NOW);
 
         assertThat(a).isEqualTo(b);
         assertThat(a.hashCode()).isEqualTo(b.hashCode());
@@ -61,9 +62,24 @@ class DataQualityTest {
 
     @Test
     void shouldNotBeEqualWhenFieldDiffers() {
-        DataQuality a = new DataQuality(1L, "artist", "a1", "genre", "missing", null, null, NOW);
-        DataQuality b = new DataQuality(1L, "artist", "a1", "website", "missing", null, null, NOW);
+        DataQuality a = new DataQuality(1L, "artist", "a1", "genre", "missing", "non_severe", null, null, NOW);
+        DataQuality b = new DataQuality(1L, "artist", "a1", "website", "missing", "non_severe", null, null, NOW);
 
         assertThat(a).isNotEqualTo(b);
+    }
+
+    @Test
+    void shouldCarrySeverityField() {
+        DataQuality severe = new DataQuality(1L, "sala", "s1", "address", "missing", "severe", null, null, NOW);
+        DataQuality nonSevere = new DataQuality(2L, "sala", "s1", "image_url", "missing", "non_severe", null, null, NOW);
+
+        assertThat(severe.severity()).isEqualTo("severe");
+        assertThat(nonSevere.severity()).isEqualTo("non_severe");
+    }
+
+    @Test
+    void shouldHaveNullSeverityWhenNotSet() {
+        DataQuality dq = new DataQuality(1L, "artist", "a1", "genre", "missing", null, null, null, NOW);
+        assertThat(dq.severity()).isNull();
     }
 }

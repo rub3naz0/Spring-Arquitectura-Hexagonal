@@ -87,7 +87,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void approve_throws409WhenAlreadyApproved() {
         DataQuality dq = new DataQuality(2L, "sala", "s1", "phone", "approved",
-                "+34 91 000", "https://src.com", FIXED_NOW);
+                "non_severe", "+34 91 000", "https://src.com", FIXED_NOW);
         when(repository.findById(2L)).thenReturn(Optional.of(dq));
 
         assertThatThrownBy(() -> useCase.approve(2L))
@@ -101,7 +101,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void approve_throws409WhenAlreadyRejected() {
         DataQuality dq = new DataQuality(3L, "artist", "a1", "genre", "rejected",
-                null, null, FIXED_NOW);
+                "severe", null, null, FIXED_NOW);
         when(repository.findById(3L)).thenReturn(Optional.of(dq));
 
         assertThatThrownBy(() -> useCase.approve(3L))
@@ -115,7 +115,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void approve_salaPhone_writesFieldAndBumpsSyncMeta() {
         DataQuality dq = new DataQuality(1L, "sala", "s1", "phone", "auto_found",
-                "+34 91 123 4567", "https://src.com", FIXED_NOW);
+                "non_severe", "+34 91 123 4567", "https://src.com", FIXED_NOW);
         when(repository.findById(1L)).thenReturn(Optional.of(dq));
 
         useCase.approve(1L);
@@ -131,7 +131,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void approve_artistGenre_writesFieldAndBumpsSyncMeta() {
         DataQuality dq = new DataQuality(5L, "artist", "a1", "genre", "auto_found",
-                "Indie Rock", "https://src.com", FIXED_NOW);
+                "severe", "Indie Rock", "https://src.com", FIXED_NOW);
         when(repository.findById(5L)).thenReturn(Optional.of(dq));
 
         useCase.approve(5L);
@@ -147,7 +147,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void approve_alwaysBumpsSyncEvenIfValueUnchanged() {
         DataQuality dq = new DataQuality(6L, "sala", "s2", "phone", "missing",
-                "+34 91 000 0000", "https://src.com", FIXED_NOW);
+                "non_severe", "+34 91 000 0000", "https://src.com", FIXED_NOW);
         when(repository.findById(6L)).thenReturn(Optional.of(dq));
 
         useCase.approve(6L);
@@ -172,7 +172,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void reject_throws409WhenAlreadyApproved() {
         DataQuality dq = new DataQuality(7L, "sala", "s1", "phone", "approved",
-                "+34 91 000", "https://src.com", FIXED_NOW);
+                "non_severe", "+34 91 000", "https://src.com", FIXED_NOW);
         when(repository.findById(7L)).thenReturn(Optional.of(dq));
 
         assertThatThrownBy(() -> useCase.reject(7L))
@@ -186,7 +186,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void reject_throws409WhenAlreadyRejected() {
         DataQuality dq = new DataQuality(8L, "artist", "a1", "genre", "rejected",
-                null, null, FIXED_NOW);
+                "severe", null, null, FIXED_NOW);
         when(repository.findById(8L)).thenReturn(Optional.of(dq));
 
         assertThatThrownBy(() -> useCase.reject(8L))
@@ -200,7 +200,7 @@ class DataQualityUseCaseApproveRejectTest {
     @Test
     void reject_updatesStatusOnlyAndDoesNotTouchEntityOrSync() {
         DataQuality dq = new DataQuality(3L, "sala", "s1", "phone", "auto_found",
-                "+34 91 000", "https://src.com", FIXED_NOW);
+                "non_severe", "+34 91 000", "https://src.com", FIXED_NOW);
         when(repository.findById(3L)).thenReturn(Optional.of(dq));
 
         useCase.reject(3L);

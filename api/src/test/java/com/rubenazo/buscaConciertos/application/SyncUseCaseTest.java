@@ -7,6 +7,7 @@ import com.rubenazo.buscaConciertos.application.ports.out.SalaConciertoWritePort
 import com.rubenazo.buscaConciertos.application.ports.out.SyncMetadataWritePort;
 import com.rubenazo.buscaConciertos.application.ports.out.SyncRunPort;
 import com.rubenazo.buscaConciertos.domain.Concert;
+import com.rubenazo.buscaConciertos.domain.DataQuality;
 import com.rubenazo.buscaConciertos.domain.SalaConcierto;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.ExistingDataReaderPort;
 import com.rubenazo.buscaConciertos.scraper.application.usecases.ArtistEnrichmentUseCase;
@@ -19,6 +20,7 @@ import com.rubenazo.buscaConciertos.scraper.domain.ScrapedVenue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -34,6 +36,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -143,6 +146,200 @@ class SyncUseCaseTest {
         syncUseCase.execute(runId);
 
         verify(syncRunPort).complete(eq(runId), anyInt(), anyInt(), anyInt(), anyInt(), anyInt());
+    }
+
+    // --- Phase 3.1 [RED]: buildQualityIssues assigns severity from FieldSeverity ---
+
+    @Test
+    void buildQualityIssues_assignsSeverityFromFieldSeverityMap() {
+        String runId = "run-1";
+        setupHappyPath();
+
+        // Override: venue returns one with missing address (severe) and image_url (non-severe)
+        ScrapedVenue venue = new ScrapedVenue(
+            "madrid-sala-one", "Sala One", null,  // address=null -> severe
+            "Madrid", "madrid", 40.4, -3.7, null, null,
+            "https://example.com/madrid/locales/sala-one"
+        );
+        when(venueScraperUseCase.scrapeByUrls(anyList(), anyList()))
+            .thenReturn(List.of(venue));
+
+        // Artist with genre (enriched) but missing image_url -> image_url is non_severe
+        ScrapedArtist artist = new ScrapedArtist(
+            "artist-one", "Artist One", "rock", null, null,
+            "https://example.com/concert-1", "A great artist"
+        );
+        when(artistEnrichmentUseCase.enrich(anyList(), anySet(), anyList()))
+            .thenReturn(List.of(artist));
+
+        syncUseCase.execute(runId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DataQuality>> captor = ArgumentCaptor.forClass(List.class);
+        verify(qualityWriter).saveAll(captor.capture());
+
+        List<DataQuality> issues = captor.getValue();
+        // sala missing address -> severe
+        DataQuality addressIssue = issues.stream()
+            .filter(i -> "sala".equals(i.entityType()) && "address".equals(i.field()))
+            .findFirst().orElseThrow(() -> new AssertionError("No address issue found"));
+        assertThat(addressIssue.severity()).isEqualTo("severe");
+
+        // artist missing image_url -> non_severe
+        DataQuality imageIssue = issues.stream()
+            .filter(i -> "artist".equals(i.entityType()) && "image_url".equals(i.field()))
+            .findFirst().orElseThrow(() -> new AssertionError("No image_url issue found"));
+        assertThat(imageIssue.severity()).isEqualTo("non_severe");
+    }
+
+    // --- Phase 3.3 [RED]: venue detail failure creates partial sala and concert ---
+
+    @Test
+    void venueDetailFailure_createsPartialSalaAndConcert() {
+        String runId = "run-1";
+        when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
+        when(concertWriter.deleteBeforeDate(any())).thenReturn(0);
+
+        ScrapedConcert concert = new ScrapedConcert(
+            "concert-1", "madrid-sala-failure", List.of("artist-1"),
+            LocalDate.of(2026, 6, 15), "20:00", "20€",
+            "https://example.com/concert-1",
+            "Sala Failure", "madrid", "Artist One", "rock",
+            "https://img.jpg", "/madrid/locales/sala-failure"
+        );
+        when(concertScraperUseCase.scrape(any(), any(), anyList()))
+            .thenReturn(List.of(concert));
+
+        // Venue detail scraping returns empty — simulates failure
+        when(venueScraperUseCase.scrapeByUrls(anyList(), anyList()))
+            .thenReturn(List.of());
+
+        ScrapedArtist artist = new ScrapedArtist(
+            "artist-one", "Artist One", "rock", null, null,
+            "https://example.com/concert-1", "A great artist"
+        );
+        when(artistEnrichmentUseCase.enrich(anyList(), anySet(), anyList()))
+            .thenReturn(List.of(artist));
+
+        syncUseCase.execute(runId);
+
+        // Partial sala was upserted
+        ArgumentCaptor<SalaConcierto> salaCaptor = ArgumentCaptor.forClass(SalaConcierto.class);
+        verify(salaWriter).upsert(salaCaptor.capture());
+        SalaConcierto partialSala = salaCaptor.getValue();
+        assertThat(partialSala.name()).isEqualTo("Sala Failure");
+        assertThat(partialSala.province()).isEqualTo("madrid");
+        assertThat(partialSala.address()).isNull();
+        assertThat(partialSala.lat()).isNull();
+        assertThat(partialSala.lng()).isNull();
+
+        // Severe data quality rows for address, lat, lng
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DataQuality>> qualityCaptor = ArgumentCaptor.forClass(List.class);
+        verify(qualityWriter).saveAll(qualityCaptor.capture());
+        List<DataQuality> issues = qualityCaptor.getValue();
+        assertThat(issues).anySatisfy(dq ->
+            assertThat(dq.entityType()).isEqualTo("sala")
+        );
+        List<DataQuality> severeIssues = issues.stream()
+            .filter(i -> "sala".equals(i.entityType()) && "severe".equals(i.severity()))
+            .toList();
+        assertThat(severeIssues).extracting(DataQuality::field)
+            .contains("address", "lat", "lng");
+
+        // Concert was persisted
+        verify(concertWriter).upsert(any(Concert.class));
+
+        // Run completed
+        verify(syncRunPort).complete(eq(runId), anyInt(), anyInt(), anyInt(), anyInt(), anyInt());
+    }
+
+    // --- Phase 3.5 [RED]: stub artist gets severe data_quality for genre ---
+
+    @Test
+    void stubArtist_getsSevereDataQualityForGenre() {
+        String runId = "run-1";
+        when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
+        when(concertWriter.deleteBeforeDate(any())).thenReturn(0);
+
+        ScrapedConcert concert = new ScrapedConcert(
+            "concert-1", "sala-1", List.of("banda-x"),
+            LocalDate.of(2026, 6, 15), "20:00", "20€",
+            "https://example.com/concert-1",
+            "Sala One", "madrid", "Banda X", "rock",
+            "https://img.jpg", "/madrid/locales/sala-one"
+        );
+        when(concertScraperUseCase.scrape(any(), any(), anyList()))
+            .thenReturn(List.of(concert));
+
+        ScrapedVenue venue = new ScrapedVenue(
+            "madrid-sala-one", "Sala One", "Calle Mayor 1",
+            "Madrid", "madrid", 40.4, -3.7, null, null,
+            "https://example.com/madrid/locales/sala-one"
+        );
+        when(venueScraperUseCase.scrapeByUrls(anyList(), anyList()))
+            .thenReturn(List.of(venue));
+
+        // Enrichment fails — banda-x becomes a stub artist
+        when(artistEnrichmentUseCase.enrich(anyList(), anySet(), anyList()))
+            .thenReturn(List.of());
+
+        syncUseCase.execute(runId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DataQuality>> captor = ArgumentCaptor.forClass(List.class);
+        verify(qualityWriter).saveAll(captor.capture());
+        List<DataQuality> issues = captor.getValue();
+
+        DataQuality genreIssue = issues.stream()
+            .filter(i -> "artist".equals(i.entityType()) && "banda-x".equals(i.entityId()) && "genre".equals(i.field()))
+            .findFirst().orElseThrow(() -> new AssertionError("No genre issue for banda-x"));
+        assertThat(genreIssue.severity()).isEqualTo("severe");
+    }
+
+    // --- Phase 3.7 [RED]: sync run counter includes partial sala concerts ---
+
+    @Test
+    void syncRunCounter_includesPartialSalaConcerts() {
+        String runId = "run-1";
+        when(existingDataReaderPort.existingConcertIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingVenueIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.existingArtistIds()).thenReturn(Set.of());
+        when(existingDataReaderPort.enrichedArtistIds()).thenReturn(Set.of());
+        when(concertWriter.deleteBeforeDate(any())).thenReturn(0);
+
+        ScrapedConcert concert = new ScrapedConcert(
+            "concert-partial", "madrid-sala-fail", List.of("artist-1"),
+            LocalDate.of(2026, 6, 15), "20:00", "20€",
+            "https://example.com/concert-partial",
+            "Sala Fail", "madrid", "Artist One", "rock",
+            "https://img.jpg", "/madrid/locales/sala-fail"
+        );
+        when(concertScraperUseCase.scrape(any(), any(), anyList()))
+            .thenReturn(List.of(concert));
+
+        when(venueScraperUseCase.scrapeByUrls(anyList(), anyList()))
+            .thenReturn(List.of());
+
+        ScrapedArtist artist = new ScrapedArtist(
+            "artist-one", "Artist One", "rock", null, null,
+            "https://example.com/concert-partial", "A great artist"
+        );
+        when(artistEnrichmentUseCase.enrich(anyList(), anySet(), anyList()))
+            .thenReturn(List.of(artist));
+
+        syncUseCase.execute(runId);
+
+        // The count passed to complete() must include the partial sala concert
+        ArgumentCaptor<Integer> concertsCountCaptor = ArgumentCaptor.forClass(Integer.class);
+        verify(syncRunPort).complete(eq(runId), anyInt(), anyInt(), concertsCountCaptor.capture(), anyInt(), anyInt());
+        assertThat(concertsCountCaptor.getValue()).isEqualTo(1);
     }
 
     // Helper to set up a minimal happy path with one concert, venue, and artist

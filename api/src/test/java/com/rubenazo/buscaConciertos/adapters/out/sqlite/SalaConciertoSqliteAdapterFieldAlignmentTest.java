@@ -37,6 +37,16 @@ class SalaConciertoSqliteAdapterFieldAlignmentTest {
                 source_url TEXT, updated_at TEXT NOT NULL
             )
             """);
+        jdbcTemplate.execute("""
+            CREATE TABLE IF NOT EXISTS data_quality (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+                field TEXT NOT NULL, status TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'non_severe',
+                suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
+                UNIQUE(entity_type, entity_id, field)
+            )
+            """);
 
         adapter = new SalaConciertoSqliteAdapter(jdbcTemplate);
     }

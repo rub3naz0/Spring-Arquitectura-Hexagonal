@@ -33,6 +33,12 @@ class ConcertSqliteAdapterTest {
             )
             """);
         jdbcTemplate.execute("""
+            CREATE TABLE IF NOT EXISTS artists (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, genre TEXT,
+                image_url TEXT, website TEXT, description TEXT, source_url TEXT, updated_at TEXT NOT NULL
+            )
+            """);
+        jdbcTemplate.execute("""
             CREATE TABLE IF NOT EXISTS concerts (
                 id TEXT PRIMARY KEY, sala_concierto_id TEXT NOT NULL REFERENCES salas_concierto(id),
                 date TEXT NOT NULL, time TEXT, price TEXT,
@@ -48,6 +54,16 @@ class ConcertSqliteAdapterTest {
                 PRIMARY KEY (concert_id, artist_id)
             )
             """);
+        jdbcTemplate.execute("""
+            CREATE TABLE IF NOT EXISTS data_quality (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+                field TEXT NOT NULL, status TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'non_severe',
+                suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
+                UNIQUE(entity_type, entity_id, field)
+            )
+            """);
 
         insertSala("sala1");
         adapter = new ConcertSqliteAdapter(jdbcTemplate, FIXED_CLOCK);
@@ -60,6 +76,13 @@ class ConcertSqliteAdapterTest {
         );
     }
 
+    private void insertArtist(String id) {
+        jdbcTemplate.update(
+            "INSERT INTO artists(id, name, updated_at) VALUES (?,?,?)",
+            id, "Artist " + id, "2026-05-01T00:00:00Z"
+        );
+    }
+
     private void insertConcert(String id, String date, String updatedAt, int deleted) {
         jdbcTemplate.update(
             "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
@@ -67,10 +90,36 @@ class ConcertSqliteAdapterTest {
         );
     }
 
+    private void insertConcertWithSala(String id, String salaId, String date) {
+        jdbcTemplate.update(
+            "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
+            id, salaId, date, "21:00", "25€", "http://source", "2026-05-01T00:00:00Z", 0
+        );
+    }
+
+    private void insertSevereQuality(String entityType, String entityId, String field) {
+        jdbcTemplate.update(
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            entityType, entityId, field, "missing", "severe", "2026-05-01T00:00:00Z"
+        );
+    }
+
+    private void insertConcertArtist(String concertId, String artistId) {
+        jdbcTemplate.update(
+            "INSERT INTO concert_artists(concert_id, artist_id, position) VALUES (?,?,?)",
+            concertId, artistId, 0
+        );
+    }
+
+    // --- Existing tests ---
+
     @Test
     void findAll_returnsOnlyFutureConcerts() {
         insertConcert("c-past", "2026-05-30", "2026-05-01T00:00:00Z", 0);
         insertConcert("c-future", "2026-06-15", "2026-05-01T00:00:00Z", 0);
+        // future concert needs an artist link to pass eligibility
+        insertArtist("a1");
+        insertConcertArtist("c-future", "a1");
 
         var result = adapter.findAll();
 
@@ -80,8 +129,10 @@ class ConcertSqliteAdapterTest {
 
     @Test
     void findAll_excludesDeletedConcerts() {
+        insertArtist("a1");
         insertConcert("c-active", "2026-06-15", "2026-05-01T00:00:00Z", 0);
         insertConcert("c-deleted", "2026-06-20", "2026-05-01T00:00:00Z", 1);
+        insertConcertArtist("c-active", "a1");
 
         var result = adapter.findAll();
 
@@ -96,7 +147,9 @@ class ConcertSqliteAdapterTest {
 
     @Test
     void findAll_includesConcertsOnToday() {
+        insertArtist("a1");
         insertConcert("c-today", "2026-06-01", "2026-05-01T00:00:00Z", 0);
+        insertConcertArtist("c-today", "a1");
 
         var result = adapter.findAll();
 
@@ -106,9 +159,11 @@ class ConcertSqliteAdapterTest {
 
     @Test
     void findModifiedAfter_filtersByDateAndUpdatedAt() {
+        insertArtist("a1");
         insertConcert("c-old-future", "2026-06-15", "2026-05-10T00:00:00Z", 0);
         insertConcert("c-new-future", "2026-06-20", "2026-05-25T00:00:00Z", 0);
         insertConcert("c-new-past", "2026-05-30", "2026-05-25T00:00:00Z", 0);
+        insertConcertArtist("c-new-future", "a1");
 
         Instant since = Instant.parse("2026-05-15T00:00:00Z");
         var result = adapter.findModifiedAfter(since);
@@ -119,8 +174,10 @@ class ConcertSqliteAdapterTest {
 
     @Test
     void findModifiedAfter_excludesDeletedConcerts() {
+        insertArtist("a1");
         insertConcert("c-active", "2026-06-15", "2026-05-25T00:00:00Z", 0);
         insertConcert("c-deleted", "2026-06-20", "2026-05-25T00:00:00Z", 1);
+        insertConcertArtist("c-active", "a1");
 
         Instant since = Instant.parse("2026-05-15T00:00:00Z");
         var result = adapter.findModifiedAfter(since);
@@ -171,20 +228,101 @@ class ConcertSqliteAdapterTest {
 
     @Test
     void findAll_returnsArtistIdsFromConcertArtistsTable() {
+        insertArtist("a1");
+        insertArtist("a2");
         insertConcert("c1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
-        jdbcTemplate.update(
-            "INSERT INTO concert_artists(concert_id, artist_id, position) VALUES (?,?,?)",
-            "c1", "a1", 0
-        );
-        jdbcTemplate.update(
-            "INSERT INTO concert_artists(concert_id, artist_id, position) VALUES (?,?,?)",
-            "c1", "a2", 1
-        );
+        insertConcertArtist("c1", "a1");
+        insertConcertArtist("c1", "a2");
 
         var result = adapter.findAll();
 
         assertThat(result).hasSize(1);
         var concert = result.get(0);
         assertThat(concert.artistIds()).containsExactly("a1", "a2");
+    }
+
+    // --- Phase 4.1 [RED]: eligibility filtering ---
+
+    @Test
+    void findAll_excludesConcertWithSevereDataQuality() {
+        insertArtist("a1");
+        insertConcert("c1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
+        insertConcertArtist("c1", "a1");
+        // Concert itself has a severe quality issue
+        insertSevereQuality("concert", "c1", "some_field");
+
+        var result = adapter.findAll();
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findAll_excludesConcertWhenSalaHasSevereDataQuality() {
+        insertArtist("a1");
+        insertConcert("c1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
+        insertConcertArtist("c1", "a1");
+        // Parent sala has severe quality issue
+        insertSevereQuality("sala", "sala1", "address");
+
+        var result = adapter.findAll();
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findAll_excludesConcertWithNoArtistLink() {
+        insertConcert("c1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
+        // No concert_artists rows for c1
+
+        var result = adapter.findAll();
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findAll_includesConcertWhenAtLeastOneArtistIsClean() {
+        insertArtist("a-dirty");
+        insertArtist("a-clean");
+        insertConcert("c1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
+        insertConcertArtist("c1", "a-dirty");
+        insertConcertArtist("c1", "a-clean");
+        // Only a-dirty has severe issue
+        insertSevereQuality("artist", "a-dirty", "genre");
+
+        var result = adapter.findAll();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).id()).isEqualTo("c1");
+    }
+
+    @Test
+    void findAll_excludesConcertWhenAllArtistsHaveSevereIssues() {
+        insertArtist("a1");
+        insertArtist("a2");
+        insertConcert("c1", "2026-06-15", "2026-05-01T00:00:00Z", 0);
+        insertConcertArtist("c1", "a1");
+        insertConcertArtist("c1", "a2");
+        insertSevereQuality("artist", "a1", "genre");
+        insertSevereQuality("artist", "a2", "genre");
+
+        var result = adapter.findAll();
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findModifiedAfter_appliesSameEligibilityFilters() {
+        insertArtist("a1");
+        insertConcert("c-eligible", "2026-06-15", "2026-05-25T00:00:00Z", 0);
+        insertConcert("c-ineligible", "2026-06-20", "2026-05-25T00:00:00Z", 0);
+        insertConcertArtist("c-eligible", "a1");
+        // c-ineligible has no artist link
+        insertSevereQuality("concert", "c-ineligible", "some_field");
+
+        Instant since = Instant.parse("2026-05-15T00:00:00Z");
+        var result = adapter.findModifiedAfter(since);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).id()).isEqualTo("c-eligible");
     }
 }

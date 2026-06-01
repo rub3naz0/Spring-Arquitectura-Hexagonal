@@ -82,7 +82,7 @@ class DataQualityIntegrationTest {
 
         // Simulate detection: insert a data_quality row manually (as SyncUseCase would)
         DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "auto_found",
-                "Indie Rock", "https://tavily.com", BASE_TIME);
+                "non_severe", "Indie Rock", "https://tavily.com", BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq));
 
         // Verify the row is in the DB
@@ -124,7 +124,7 @@ class DataQualityIntegrationTest {
 
         // Insert data_quality row for image_url (phone/website removed from domain)
         DataQuality dq = new DataQuality(null, "sala", "s1", "image_url", "auto_found",
-                "https://img.sala-apolo.com/logo.jpg", "https://tavily.com", BASE_TIME);
+                "non_severe", "https://img.sala-apolo.com/logo.jpg", "https://tavily.com", BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq));
 
         List<DataQuality> issues = dataQualityRepositoryPort.findByStatus("auto_found");
@@ -154,7 +154,7 @@ class DataQualityIntegrationTest {
         artistWritePort.upsert(artist);
 
         DataQuality dq = new DataQuality(null, "artist", "a2", "genre", "auto_found",
-                "Pop Rock", "https://tavily.com", BASE_TIME);
+                "non_severe", "Pop Rock", "https://tavily.com", BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq));
 
         List<DataQuality> issues = dataQualityRepositoryPort.findByStatus("auto_found");
@@ -195,7 +195,7 @@ class DataQualityIntegrationTest {
         artistWritePort.upsert(artist);
 
         DataQuality dq = new DataQuality(null, "artist", "a3", "genre", "approved",
-                "Rock", "https://tavily.com", BASE_TIME);
+                "non_severe", "Rock", "https://tavily.com", BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq));
 
         List<DataQuality> issues = dataQualityRepositoryPort.findByStatus("approved");
@@ -210,9 +210,9 @@ class DataQualityIntegrationTest {
     @Test
     void listIssues_filtersByStatus() throws Exception {
         DataQuality dq1 = new DataQuality(null, "artist", "a1", "genre", "auto_found",
-                "Rock", "https://tavily.com", BASE_TIME);
+                "non_severe", "Rock", "https://tavily.com", BASE_TIME);
         DataQuality dq2 = new DataQuality(null, "sala", "s1", "phone", "missing",
-                null, null, BASE_TIME);
+                "non_severe", null, null, BASE_TIME);
         dataQualityWritePort.saveAll(List.of(dq1, dq2));
 
         mockMvc.perform(get("/api/admin/quality?status=auto_found"))

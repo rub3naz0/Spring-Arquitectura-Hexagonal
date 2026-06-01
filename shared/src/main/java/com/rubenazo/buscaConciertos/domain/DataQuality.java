@@ -8,6 +8,7 @@ public record DataQuality(
     String entityId,
     String field,
     String status,
+    String severity,
     String suggested,
     String source,
     Instant updatedAt

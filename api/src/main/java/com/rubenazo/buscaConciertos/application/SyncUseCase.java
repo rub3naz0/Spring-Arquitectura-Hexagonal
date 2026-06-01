@@ -10,6 +10,7 @@ import com.rubenazo.buscaConciertos.application.ports.out.SyncRunPort;
 import com.rubenazo.buscaConciertos.domain.Artist;
 import com.rubenazo.buscaConciertos.domain.Concert;
 import com.rubenazo.buscaConciertos.domain.DataQuality;
+import com.rubenazo.buscaConciertos.domain.FieldSeverity;
 import com.rubenazo.buscaConciertos.domain.SalaConcierto;
 import com.rubenazo.buscaConciertos.scraper.application.SlugUtils;
 import com.rubenazo.buscaConciertos.scraper.application.ports.out.ExistingDataReaderPort;
@@ -149,37 +150,45 @@ public class SyncUseCase implements SyncInputPort {
         List<ScrapedVenue> newScrapedVenues = venueScraperUseCase.scrapeByUrls(newVenueUrls, discrepancies);
         log.info("[{}] {} new venues scraped", runId, newScrapedVenues.size());
 
-        // 6. Build all known venue IDs
+        // 6. Build all known venue IDs (existing + successfully scraped)
         Set<String> allVenueIds = new HashSet<>(existingVenueIds);
         newScrapedVenues.forEach(v -> allVenueIds.add(v.id()));
 
-        // 7. Resolve concert→venue mapping
+        // 7. Resolve concert→venue mapping — persist-and-mark for missing venues
         Instant now = Instant.now(clock);
         List<Concert> newConcerts = new ArrayList<>();
         List<ScrapedConcert> matchedConcerts = new ArrayList<>();
+        List<SalaConcierto> partialSalas = new ArrayList<>();
 
-        Set<String> missingVenueIds = new HashSet<>();
         for (ScrapedConcert sc : newScrapedConcerts) {
             String venueId = resolveVenueId(sc);
-            if (venueId == null || !allVenueIds.contains(venueId)) {
-                String fallbackId = venueId != null ? venueId : SlugUtils.venueId(sc.venueProvince(), sc.venueName());
-                missingVenueIds.add(fallbackId);
-                discrepancies.add(new Discrepancy(
-                    DiscrepancyType.UNKNOWN_VENUE, Severity.WARNING,
-                    "concert", sc.id(), "salaConciertoId",
-                    "known venue", fallbackId,
-                    sc.venueName() + " / " + sc.venueProvince(), now
-                ));
-                continue;
+            if (venueId != null && allVenueIds.contains(venueId)) {
+                matchedConcerts.add(sc);
+                newConcerts.add(new Concert(sc.id(), venueId, sc.artistSlugs(),
+                    sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
+            } else {
+                // Venue detail not available — attempt partial sala creation
+                if (sc.venueName() == null || sc.venueName().isBlank()) {
+                    String fallbackId = venueId != null ? venueId : "unknown";
+                    discrepancies.add(new Discrepancy(
+                        DiscrepancyType.UNKNOWN_VENUE, Severity.WARNING,
+                        "concert", sc.id(), "salaConciertoId",
+                        "known venue", fallbackId,
+                        sc.venueName() + " / " + sc.venueProvince(), now
+                    ));
+                    continue;
+                }
+                // Create partial sala from listing data
+                SalaConcierto partialSala = createPartialSala(sc, now);
+                partialSalas.add(partialSala);
+                allVenueIds.add(partialSala.id());
+                matchedConcerts.add(sc);
+                newConcerts.add(new Concert(sc.id(), partialSala.id(), sc.artistSlugs(),
+                    sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
             }
-            matchedConcerts.add(sc);
-            newConcerts.add(new Concert(sc.id(), venueId, sc.artistSlugs(),
-                sc.date(), sc.time(), sc.price(), sc.sourceUrl(), now));
         }
-        if (!missingVenueIds.isEmpty()) {
-            log.warn("[{}] {} concerts dropped — missing venue IDs (sample): {}", runId,
-                newScrapedConcerts.size() - newConcerts.size(),
-                missingVenueIds.stream().limit(5).toList());
+        if (!partialSalas.isEmpty()) {
+            log.info("[{}] {} partial salas created for venues with missing details", runId, partialSalas.size());
         }
 
         // 8. Collect all artist slugs referenced by new concerts
@@ -228,9 +237,12 @@ public class SyncUseCase implements SyncInputPort {
             int pastDeleted = concertWriter.deleteBeforeDate(LocalDate.now(clock));
             log.info("[{}] Deleted {} past concerts", runId, pastDeleted);
 
-            // 12. FK-safe upsert order: salas → artists → concerts
+            // 12. FK-safe upsert order: salas (full) → partial salas → artists → concerts
             for (SalaConcierto sala : newSalas) {
                 salaWriter.upsert(sala);
+            }
+            for (SalaConcierto partialSala : partialSalas) {
+                salaWriter.upsert(partialSala);
             }
             for (Artist artist : enrichedArtists) {
                 artistWriter.upsert(artist);
@@ -255,74 +267,118 @@ public class SyncUseCase implements SyncInputPort {
             // 14. Update sync metadata
             boolean artistsChanged = !enrichedArtists.isEmpty() || !stubArtists.isEmpty()
                 || referencedArtistSlugs.stream().anyMatch(existingArtistIds::contains);
-            if (!newSalas.isEmpty()) syncMetaWriter.updateLastModified("salas-concierto", now);
+            List<SalaConcierto> allNewSalas = new ArrayList<>(newSalas);
+            allNewSalas.addAll(partialSalas);
+            if (!allNewSalas.isEmpty()) syncMetaWriter.updateLastModified("salas-concierto", now);
             if (artistsChanged) syncMetaWriter.updateLastModified("artists", now);
             if (!newConcerts.isEmpty()) syncMetaWriter.updateLastModified("concerts", now);
 
             // 15. Data quality detection (errors swallowed)
             try {
-                List<DataQuality> issues = buildQualityIssues(newSalas, enrichedArtists, newConcerts, now);
+                List<DataQuality> issues = buildQualityIssues(allNewSalas, enrichedArtists, stubArtists, newConcerts, partialSalas, now);
                 qualityWriter.saveAll(issues);
             } catch (Exception e) {
                 log.warn("[{}] Data quality detection failed (sync continues): {}", runId, e.getMessage());
             }
 
-            // 16. Complete the run
+            // 16. Complete the run — concerts count includes partial sala concerts
             syncRunPort.complete(runId,
-                newSalas.size(), enrichedArtists.size(), newConcerts.size(),
+                allNewSalas.size(), enrichedArtists.size(), newConcerts.size(),
                 0, discrepancyCount);
         });
 
         // 17. Post-commit events (outside transaction)
-        List<String> salaIds = newSalas.stream().map(SalaConcierto::id).toList();
+        List<SalaConcierto> allNewSalasForEvent = new ArrayList<>(newSalas);
+        allNewSalasForEvent.addAll(partialSalas);
+        List<String> salaIds = allNewSalasForEvent.stream().map(SalaConcierto::id).toList();
         List<String> artistIds = enrichedArtists.stream().map(Artist::id).toList();
         if (!salaIds.isEmpty() || !artistIds.isEmpty()) {
             eventPublisher.publishEvent(new DataQualityCheckEvent(salaIds, artistIds));
         }
 
         log.info("[{}] Sync completed — salas={} artists={} concerts={} discrepancies={}",
-            runId, newSalas.size(), enrichedArtists.size(), newConcerts.size(), discrepancyCount);
+            runId, newSalas.size() + partialSalas.size(), enrichedArtists.size(), newConcerts.size(), discrepancyCount);
     }
 
     private List<DataQuality> buildQualityIssues(
-        List<SalaConcierto> salas, List<Artist> artists, List<Concert> concerts, Instant now
+        List<SalaConcierto> salas,
+        List<Artist> artists,
+        List<Artist> stubArtists,
+        List<Concert> concerts,
+        List<SalaConcierto> partialSalas,
+        Instant now
     ) {
         List<DataQuality> issues = new ArrayList<>();
 
         for (SalaConcierto sala : salas) {
-            if (sala.imageUrl() == null || sala.imageUrl().isBlank()) {
-                issues.add(new DataQuality(null, "sala", sala.id(), "image_url", "missing", null, null, now));
-            }
-            if (sala.address() == null || sala.address().isBlank()) {
-                issues.add(new DataQuality(null, "sala", sala.id(), "address", "missing", null, null, now));
-            }
+            checkAndAddIssue(issues, "sala", sala.id(), "image_url", sala.imageUrl(), now);
+            checkAndAddIssue(issues, "sala", sala.id(), "address", sala.address(), now);
         }
 
         for (Artist artist : artists) {
-            if (artist.genre() == null || artist.genre().isBlank()) {
-                issues.add(new DataQuality(null, "artist", artist.id(), "genre", "missing", null, null, now));
-            }
-            if (artist.imageUrl() == null || artist.imageUrl().isBlank()) {
-                issues.add(new DataQuality(null, "artist", artist.id(), "image_url", "missing", null, null, now));
-            }
-            if (artist.website() == null || artist.website().isBlank()) {
-                issues.add(new DataQuality(null, "artist", artist.id(), "website", "missing", null, null, now));
-            }
-            if (artist.description() == null || artist.description().isBlank()) {
-                issues.add(new DataQuality(null, "artist", artist.id(), "description", "missing", null, null, now));
-            }
+            checkAndAddIssue(issues, "artist", artist.id(), "genre", artist.genre(), now);
+            checkAndAddIssue(issues, "artist", artist.id(), "image_url", artist.imageUrl(), now);
+            checkAndAddIssue(issues, "artist", artist.id(), "website", artist.website(), now);
+            checkAndAddIssue(issues, "artist", artist.id(), "description", artist.description(), now);
+        }
+
+        // Stub artists always have null genre — that's a severe issue
+        for (Artist stub : stubArtists) {
+            checkAndAddIssue(issues, "artist", stub.id(), "genre", stub.genre(), now);
+            checkAndAddIssue(issues, "artist", stub.id(), "image_url", stub.imageUrl(), now);
+        }
+
+        // Partial salas always have missing address, lat, lng — all severe
+        for (SalaConcierto partialSala : partialSalas) {
+            checkAndAddIssue(issues, "sala", partialSala.id(), "address", partialSala.address(), now);
+            checkAndAddIssue(issues, "sala", partialSala.id(), "lat",
+                partialSala.lat() != null ? partialSala.lat().toString() : null, now);
+            checkAndAddIssue(issues, "sala", partialSala.id(), "lng",
+                partialSala.lng() != null ? partialSala.lng().toString() : null, now);
+            checkAndAddIssue(issues, "sala", partialSala.id(), "image_url", partialSala.imageUrl(), now);
         }
 
         for (Concert concert : concerts) {
-            if (concert.price() == null || concert.price().isBlank()) {
-                issues.add(new DataQuality(null, "concert", concert.id(), "price", "missing", null, null, now));
-            }
-            if (concert.time() == null || concert.time().isBlank()) {
-                issues.add(new DataQuality(null, "concert", concert.id(), "time", "missing", null, null, now));
-            }
+            checkAndAddIssue(issues, "concert", concert.id(), "price", concert.price(), now);
+            checkAndAddIssue(issues, "concert", concert.id(), "time", concert.time(), now);
         }
 
         return issues;
+    }
+
+    private void checkAndAddIssue(List<DataQuality> issues, String entityType, String entityId,
+                                   String field, String value, Instant now) {
+        if (value == null || value.isBlank()) {
+            String severity = FieldSeverity.of(entityType, field).toDbValue();
+            issues.add(new DataQuality(null, entityType, entityId, field, "missing", severity, null, null, now));
+        }
+    }
+
+    private SalaConcierto createPartialSala(ScrapedConcert sc, Instant now) {
+        String province = sc.venueProvince() != null ? sc.venueProvince() : "";
+        String city = extractCityFromHref(sc.venueHref());
+        String id = SlugUtils.venueId(province, sc.venueName());
+        return new SalaConcierto(
+            id,
+            sc.venueName(),
+            null,   // address — unknown, will be data_quality severe
+            city != null ? city : province,
+            province,
+            null,   // lat — unknown, will be data_quality severe
+            null,   // lng — unknown, will be data_quality severe
+            null,   // imageUrl
+            null,   // description
+            null,   // sourceUrl
+            now
+        );
+    }
+
+    private String extractCityFromHref(String href) {
+        if (href == null || href.isBlank()) return null;
+        String pathPart = href.startsWith("http") ? href.replaceFirst("https?://[^/]+", "") : href;
+        String[] parts = pathPart.split("/");
+        // href pattern: /province/locales/venue-slug — city not in href, use province
+        return parts.length >= 2 ? parts[1] : null;
     }
 
     private String resolveVenueId(ScrapedConcert sc) {

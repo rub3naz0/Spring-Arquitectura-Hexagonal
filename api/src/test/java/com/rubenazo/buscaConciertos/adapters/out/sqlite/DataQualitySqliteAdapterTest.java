@@ -30,6 +30,7 @@ class DataQualitySqliteAdapterTest {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
                 field TEXT NOT NULL, status TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'non_severe',
                 suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
                 UNIQUE(entity_type, entity_id, field)
             )
@@ -42,7 +43,7 @@ class DataQualitySqliteAdapterTest {
 
     @Test
     void saveAll_insertsNewRows() {
-        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", null, null, NOW);
+        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", "severe", null, null, NOW);
 
         adapter.saveAll(List.of(dq));
 
@@ -52,19 +53,57 @@ class DataQualitySqliteAdapterTest {
         assertThat(found.get(0).entityId()).isEqualTo("a1");
         assertThat(found.get(0).field()).isEqualTo("genre");
         assertThat(found.get(0).status()).isEqualTo("missing");
+        assertThat(found.get(0).severity()).isEqualTo("severe");
         assertThat(found.get(0).id()).isNotNull();
+    }
+
+    @Test
+    void saveAll_writesSeverityCorrectly() {
+        DataQuality severeRow = new DataQuality(null, "sala", "s1", "address", "missing", "severe", null, null, NOW);
+        DataQuality nonSevereRow = new DataQuality(null, "sala", "s1", "image_url", "missing", "non_severe", null, null, NOW);
+
+        adapter.saveAll(List.of(severeRow, nonSevereRow));
+
+        String severityForAddress = jdbcTemplate.queryForObject(
+            "SELECT severity FROM data_quality WHERE entity_id='s1' AND field='address'", String.class);
+        String severityForImageUrl = jdbcTemplate.queryForObject(
+            "SELECT severity FROM data_quality WHERE entity_id='s1' AND field='image_url'", String.class);
+
+        assertThat(severityForAddress).isEqualTo("severe");
+        assertThat(severityForImageUrl).isEqualTo("non_severe");
+    }
+
+    @Test
+    void saveAll_doesNotOverwriteAutoFoundRow() {
+        // Insert a row that Tavily already enriched (status = auto_found)
+        jdbcTemplate.update(
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, suggested, source, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+            "artist", "a1", "genre", "auto_found", "severe", "Indie Rock", "https://tavily.com/result", NOW.toString()
+        );
+
+        // Re-sync tries to write missing for the same entity/field
+        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", "severe", null, null, LATER);
+        adapter.saveAll(List.of(dq));
+
+        // auto_found must be preserved — not overwritten back to missing
+        List<DataQuality> autoFound = adapter.findByStatus("auto_found");
+        assertThat(autoFound).hasSize(1);
+        assertThat(autoFound.get(0).status()).isEqualTo("auto_found");
+
+        List<DataQuality> missing = adapter.findByStatus("missing");
+        assertThat(missing).isEmpty();
     }
 
     @Test
     void saveAll_doesNotOverwriteApprovedRow() {
         // Insert an approved row
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a1", "genre", "approved", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a1", "genre", "approved", "non_severe", NOW.toString()
         );
 
         // Try to saveAll with missing status for same unique key
-        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", null, null, LATER);
+        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", "severe", null, null, LATER);
         adapter.saveAll(List.of(dq));
 
         // Should still be approved
@@ -79,11 +118,11 @@ class DataQualitySqliteAdapterTest {
     @Test
     void saveAll_doesNotOverwriteRejectedRow() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "sala", "s1", "phone", "rejected", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "sala", "s1", "phone", "rejected", "non_severe", NOW.toString()
         );
 
-        DataQuality dq = new DataQuality(null, "sala", "s1", "phone", "missing", null, null, LATER);
+        DataQuality dq = new DataQuality(null, "sala", "s1", "phone", "missing", "non_severe", null, null, LATER);
         adapter.saveAll(List.of(dq));
 
         List<DataQuality> results = adapter.findByStatus("rejected");
@@ -94,11 +133,11 @@ class DataQualitySqliteAdapterTest {
     @Test
     void saveAll_updatesExistingMissingRow() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a1", "genre", "missing", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a1", "genre", "missing", "severe", NOW.toString()
         );
 
-        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", null, null, LATER);
+        DataQuality dq = new DataQuality(null, "artist", "a1", "genre", "missing", "severe", null, null, LATER);
         adapter.saveAll(List.of(dq));
 
         List<DataQuality> results = adapter.findByStatus("missing");
@@ -108,9 +147,9 @@ class DataQualitySqliteAdapterTest {
     @Test
     void saveAll_handlesMultipleRows() {
         List<DataQuality> issues = List.of(
-            new DataQuality(null, "artist", "a1", "genre", "missing", null, null, NOW),
-            new DataQuality(null, "artist", "a1", "imageUrl", "missing", null, null, NOW),
-            new DataQuality(null, "sala", "s1", "phone", "missing", null, null, NOW)
+            new DataQuality(null, "artist", "a1", "genre", "missing", "severe", null, null, NOW),
+            new DataQuality(null, "artist", "a1", "imageUrl", "missing", "non_severe", null, null, NOW),
+            new DataQuality(null, "sala", "s1", "phone", "missing", "non_severe", null, null, NOW)
         );
 
         adapter.saveAll(issues);
@@ -123,17 +162,18 @@ class DataQualitySqliteAdapterTest {
     @Test
     void findByStatus_returnsOnlyMatchingStatus() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a1", "genre", "missing", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a1", "genre", "missing", "severe", NOW.toString()
         );
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a2", "genre", "approved", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a2", "genre", "approved", "non_severe", NOW.toString()
         );
 
         List<DataQuality> missing = adapter.findByStatus("missing");
         assertThat(missing).hasSize(1);
         assertThat(missing.get(0).entityId()).isEqualTo("a1");
+        assertThat(missing.get(0).severity()).isEqualTo("severe");
     }
 
     @Test
@@ -146,17 +186,18 @@ class DataQualitySqliteAdapterTest {
     @Test
     void findByEntityTypeAndStatus_filtersCorrectly() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a1", "genre", "missing", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a1", "genre", "missing", "severe", NOW.toString()
         );
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "sala", "s1", "phone", "missing", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "sala", "s1", "phone", "missing", "non_severe", NOW.toString()
         );
 
         List<DataQuality> artistMissing = adapter.findByEntityTypeAndStatus("artist", "missing");
         assertThat(artistMissing).hasSize(1);
         assertThat(artistMissing.get(0).entityType()).isEqualTo("artist");
+        assertThat(artistMissing.get(0).severity()).isEqualTo("severe");
     }
 
     // --- findById ---
@@ -164,8 +205,8 @@ class DataQualitySqliteAdapterTest {
     @Test
     void findById_returnsExistingRow() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a1", "genre", "missing", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a1", "genre", "missing", "severe", NOW.toString()
         );
         Long id = jdbcTemplate.queryForObject("SELECT id FROM data_quality", Long.class);
 
@@ -173,6 +214,7 @@ class DataQualitySqliteAdapterTest {
 
         assertThat(result).isPresent();
         assertThat(result.get().entityId()).isEqualTo("a1");
+        assertThat(result.get().severity()).isEqualTo("severe");
     }
 
     @Test
@@ -186,8 +228,8 @@ class DataQualitySqliteAdapterTest {
     @Test
     void updateSuggestion_updatesStatusAndFields() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, updated_at) VALUES (?,?,?,?,?)",
-            "artist", "a1", "genre", "missing", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, updated_at) VALUES (?,?,?,?,?,?)",
+            "artist", "a1", "genre", "missing", "severe", NOW.toString()
         );
         Long id = jdbcTemplate.queryForObject("SELECT id FROM data_quality", Long.class);
 
@@ -199,6 +241,7 @@ class DataQualitySqliteAdapterTest {
         assertThat(updated.get().suggested()).isEqualTo("Indie Rock");
         assertThat(updated.get().source()).isEqualTo("https://tavily.com/result");
         assertThat(updated.get().updatedAt()).isEqualTo(LATER);
+        assertThat(updated.get().severity()).isEqualTo("severe");
     }
 
     // --- updateStatus ---
@@ -206,8 +249,8 @@ class DataQualitySqliteAdapterTest {
     @Test
     void updateStatus_updatesOnlyStatusAndTimestamp() {
         jdbcTemplate.update(
-            "INSERT INTO data_quality(entity_type, entity_id, field, status, suggested, updated_at) VALUES (?,?,?,?,?,?)",
-            "artist", "a1", "genre", "auto_found", "Indie Rock", NOW.toString()
+            "INSERT INTO data_quality(entity_type, entity_id, field, status, severity, suggested, updated_at) VALUES (?,?,?,?,?,?,?)",
+            "artist", "a1", "genre", "auto_found", "severe", "Indie Rock", NOW.toString()
         );
         Long id = jdbcTemplate.queryForObject("SELECT id FROM data_quality", Long.class);
 
@@ -218,5 +261,6 @@ class DataQualitySqliteAdapterTest {
         assertThat(updated.get().status()).isEqualTo("approved");
         assertThat(updated.get().suggested()).isEqualTo("Indie Rock");
         assertThat(updated.get().updatedAt()).isEqualTo(LATER);
+        assertThat(updated.get().severity()).isEqualTo("severe");
     }
 }

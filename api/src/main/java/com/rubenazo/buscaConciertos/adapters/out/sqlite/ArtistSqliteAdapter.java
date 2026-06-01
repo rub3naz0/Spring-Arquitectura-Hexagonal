@@ -33,15 +33,26 @@ public class ArtistSqliteAdapter implements ArtistRepositoryPort, ArtistWritePor
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    private static final String ELIGIBILITY_CONDITION = """
+             AND NOT EXISTS (
+                SELECT 1 FROM data_quality dq
+                WHERE dq.entity_type = 'artist' AND dq.entity_id = artists.id AND dq.severity = 'severe'
+            )
+        """;
+
     @Override
     public List<Artist> findAll() {
-        return jdbcTemplate.query("SELECT id, name, genre, image_url, website, source_url, description, updated_at FROM artists", ROW_MAPPER);
+        return jdbcTemplate.query(
+            "SELECT id, name, genre, image_url, website, source_url, description, updated_at FROM artists WHERE 1=1"
+                + ELIGIBILITY_CONDITION,
+            ROW_MAPPER);
     }
 
     @Override
     public List<Artist> findModifiedAfter(Instant since) {
         return jdbcTemplate.query(
-            "SELECT id, name, genre, image_url, website, source_url, description, updated_at FROM artists WHERE updated_at >= ?",
+            "SELECT id, name, genre, image_url, website, source_url, description, updated_at FROM artists WHERE updated_at >= ?"
+                + ELIGIBILITY_CONDITION,
             ROW_MAPPER,
             since.toString()
         );

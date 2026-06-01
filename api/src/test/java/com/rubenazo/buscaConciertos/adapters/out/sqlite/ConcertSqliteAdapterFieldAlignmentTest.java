@@ -58,6 +58,22 @@ class ConcertSqliteAdapterFieldAlignmentTest {
                 PRIMARY KEY (concert_id, artist_id)
             )
             """);
+        jdbcTemplate.execute("""
+            CREATE TABLE IF NOT EXISTS artists (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, genre TEXT,
+                image_url TEXT, website TEXT, description TEXT, source_url TEXT, updated_at TEXT NOT NULL
+            )
+            """);
+        jdbcTemplate.execute("""
+            CREATE TABLE IF NOT EXISTS data_quality (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+                field TEXT NOT NULL, status TEXT NOT NULL,
+                severity TEXT NOT NULL DEFAULT 'non_severe',
+                suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
+                UNIQUE(entity_type, entity_id, field)
+            )
+            """);
 
         jdbcTemplate.update(
             "INSERT INTO salas_concierto(id, name, city, province, updated_at) VALUES (?,?,?,?,?)",
@@ -102,8 +118,16 @@ class ConcertSqliteAdapterFieldAlignmentTest {
     @Test
     void findAll_returnsConcertWithoutTicketUrl() {
         jdbcTemplate.update(
+            "INSERT INTO artists(id, name, updated_at) VALUES (?,?,?)",
+            "a1", "Artist One", "2026-05-01T00:00:00Z"
+        );
+        jdbcTemplate.update(
             "INSERT INTO concerts(id, sala_concierto_id, date, time, price, source_url, updated_at, deleted) VALUES (?,?,?,?,?,?,?,?)",
             "c-future", "sala1", "2026-06-15", "21:00", "20€", "https://source", "2026-05-01T00:00:00Z", 0
+        );
+        jdbcTemplate.update(
+            "INSERT INTO concert_artists(concert_id, artist_id, position) VALUES (?,?,?)",
+            "c-future", "a1", 0
         );
 
         List<Concert> result = adapter.findAll();

@@ -36,10 +36,12 @@ CREATE TABLE IF NOT EXISTS data_quality (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
     field TEXT NOT NULL, status TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'non_severe',
     suggested TEXT, source TEXT, updated_at TEXT NOT NULL,
     UNIQUE(entity_type, entity_id, field)
 );
 CREATE INDEX IF NOT EXISTS idx_quality_status ON data_quality(status);
+CREATE INDEX IF NOT EXISTS idx_quality_severity ON data_quality(entity_type, severity, entity_id);
 
 INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('artists',          '2020-01-01T00:00:00Z');
 INSERT OR IGNORE INTO sync_meta(resource, last_modified) VALUES ('concerts',         '2020-01-01T00:00:00Z');

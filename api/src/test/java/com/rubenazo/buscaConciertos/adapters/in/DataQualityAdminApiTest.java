@@ -39,8 +39,8 @@ class DataQualityAdminApiTest {
     @Test
     void listIssues_returns200WithAllIssuesWhenNoFilter() {
         List<DataQuality> issues = List.of(
-            new DataQuality(1L, "sala", "s1", "phone", "auto_found", "+34 91 000", "https://src.com", FIXED),
-            new DataQuality(2L, "artist", "a1", "genre", "missing", null, null, FIXED)
+            new DataQuality(1L, "sala", "s1", "phone", "auto_found", "non_severe", "+34 91 000", "https://src.com", FIXED),
+            new DataQuality(2L, "artist", "a1", "genre", "missing", "severe", null, null, FIXED)
         );
         when(dataQualityInputPort.listIssues(null)).thenReturn(issues);
 
@@ -55,7 +55,7 @@ class DataQualityAdminApiTest {
     @Test
     void listIssues_returns200WithFilteredIssuesWhenStatusProvided() {
         DataQuality dq = new DataQuality(1L, "sala", "s1", "phone", "auto_found",
-                "+34 91 000", "https://src.com", FIXED);
+                "non_severe", "+34 91 000", "https://src.com", FIXED);
         when(dataQualityInputPort.listIssues("auto_found")).thenReturn(List.of(dq));
 
         ResponseEntity<List<DataQualityIssueDto>> response = api.listIssues("auto_found");
@@ -159,7 +159,7 @@ class DataQualityAdminApiTest {
     @Test
     void listIssues_mapsDomainToDto() {
         DataQuality dq = new DataQuality(7L, "artist", "a2", "website", "auto_found",
-                "https://artist.com", "https://tavily.com", FIXED);
+                "non_severe", "https://artist.com", "https://tavily.com", FIXED);
         when(dataQualityInputPort.listIssues(null)).thenReturn(List.of(dq));
 
         ResponseEntity<List<DataQualityIssueDto>> response = api.listIssues(null);

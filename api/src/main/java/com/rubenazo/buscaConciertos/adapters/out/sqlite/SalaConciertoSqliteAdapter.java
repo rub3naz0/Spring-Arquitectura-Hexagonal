@@ -36,10 +36,18 @@ public class SalaConciertoSqliteAdapter implements SalaConciertoRepositoryPort, 
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    private static final String ELIGIBILITY_CONDITION = """
+            AND NOT EXISTS (
+                SELECT 1 FROM data_quality dq
+                WHERE dq.entity_type = 'sala' AND dq.entity_id = salas_concierto.id AND dq.severity = 'severe'
+            )
+        """;
+
     @Override
     public List<SalaConcierto> findAll() {
         return jdbcTemplate.query(
-            "SELECT id, name, address, city, province, lat, lng, description, image_url, source_url, updated_at FROM salas_concierto",
+            "SELECT id, name, address, city, province, lat, lng, description, image_url, source_url, updated_at FROM salas_concierto WHERE 1=1"
+                + ELIGIBILITY_CONDITION,
             ROW_MAPPER
         );
     }
@@ -47,7 +55,8 @@ public class SalaConciertoSqliteAdapter implements SalaConciertoRepositoryPort, 
     @Override
     public List<SalaConcierto> findModifiedAfter(Instant since) {
         return jdbcTemplate.query(
-            "SELECT id, name, address, city, province, lat, lng, description, image_url, source_url, updated_at FROM salas_concierto WHERE updated_at >= ?",
+            "SELECT id, name, address, city, province, lat, lng, description, image_url, source_url, updated_at FROM salas_concierto WHERE updated_at >= ?"
+                + ELIGIBILITY_CONDITION,
             ROW_MAPPER,
             since.toString()
         );
